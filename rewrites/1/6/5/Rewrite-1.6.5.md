@@ -1,5 +1,5 @@
 # Records, links and app scripts across the switch
-Status: review. Design for [Record storage as a plugin](Rewrite-1.6).
+Status: settled on 2026-12-01. Design for [Record storage as a plugin](Rewrite-1.6).
 
 One of the design pages of blockr.storage ([Record storage as a plugin](Rewrite-1.6)): how what users made with today's blockr.session crosses the switch.
 It covers the records that today's blockr.session saved, which open once `convert_file()` has converted them, today's drafts, the files of today's stack that a visitor uploads, the links made today, and the app scripts and deployments that call blockr.session's functions or set its blockr options, with its migration notes.
