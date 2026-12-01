@@ -99,7 +99,7 @@ The tools say what changed under them too, such as a block that the user removed
 
 The chat stays open too, but only one turn runs at a time on a board, in whichever conversation (condition 8).
 Two turns at once would each edit the board under the other, so that each would plan its edits on a board that the other changes meanwhile.
-The user can switch conversations, start one, rename one and delete one, while the turn goes on in its own conversation, which the drawer marks (Conversations).
+The user can switch conversations, start one, rename one and delete one, while the turn goes on in its own conversation, which the drawer shows with a pulsing dot beside its title (Conversations).
 The user can type in any conversation too, but sends a message or a slash command only once the turn ends, and the send button says which conversation's turn it waits for.
 Only `/clear` stays open, since it starts a conversation, as the drawer does (Slash commands).
 Deleting the conversation whose turn runs asks to confirm, as any deletion does, and then stops the turn, as the stop button does, before the conversation goes (Stopping a turn).
@@ -152,7 +152,7 @@ The drawer lists the board's conversations, the last updated first, grouped by h
 Its buttons start, rename and delete conversations, as today's drawer does, and it asks the user to confirm before it deletes one.
 Each button runs a command of the assistant's class, `blockr.assistant-add_conversation`, `blockr.assistant-rename_conversation` or `blockr.assistant-remove_conversation` ([The assistant's state](Rewrite-1.4.3#commands)), except where `chat_save_turns` is `0` (The panel).
 Deleting the open conversation opens the chat on no conversation, on the greeting.
-It marks the conversation whose turn runs, which the user can leave and come back to while the turn goes on (While a turn runs).
+It shows a pulsing dot beside the title of the conversation whose turn runs, which the user can leave and come back to while the turn goes on (While a turn runs).
 It switches conversations and searches their titles without a command, since neither changes the board.
 A conversation takes its title from a model call after its first exchange, as shinychat's titles come today, until the user renames it.
 A conversation that the chat starts is titled "New conversation" until that call titles it.
