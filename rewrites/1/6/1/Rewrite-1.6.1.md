@@ -50,7 +50,7 @@ The dialog fetches every record at once and searches and pages them in R, matchi
   The store never changes a board in place and makes a new board object with each step, so the object costs nothing to check, and the plugin writes out the text only where a step was taken, which a save then needs anyway (notes).
   The text catches what the object cannot: an edit that an undo took back, which leaves another object that holds the same board, as the store's count of steps, which an undo raises too, cannot either ([Board updates](Rewrite-1.1.2#the-store)).
   It compares the text itself, rather than a hash of it, since a hash would need the text written out as well, and the browser's `crypto.subtle` exists only in a secure context, which a page served over plain HTTP lacks unless it comes from `localhost` (notes).
-  The plugin keeps neither the object nor the text for a draft that the user restored, so that Save adds a version with the work that only the draft holds ([Drafts in the browser](Rewrite-1.6.4#offering-and-restoring)).
+  The plugin keeps neither the object nor the text for a draft that the user restored, so that Save adds a version with the work that only the draft holds ([Drafts in the browser](Rewrite-1.6.4#the-drafts-button-and-its-dialog)).
   So no backend stores or computes a hash, and listing a record's versions costs Connect one call ([The Connect backend](Rewrite-1.6.2#records-as-pins)), where a hash for each version would cost a read of each.
 - Where the backend keeps no versions, its capability `versioning` is false, a record holds one version, which `add_version` replaces, and the controls leave out the version history.
 
@@ -152,6 +152,7 @@ Every backend gives the first nine, the four of them that change records where i
 | `{ backend: "connect" }` | R runs on Connect, and it exchanged the visitor's session token for a key, which it keeps |
 
 - How R tells these cases apart on Connect is [The Connect backend](Rewrite-1.6.2#the-visitors-key)'s.
+- Every reply also holds `drafts`, how many seconds after a change the plugin checks the board for a draft, or `false` where the blockr option `storage_drafts` turns drafts off, and `draft_ttl`, how many days a draft lives after its last write, which the blockr option `storage_draft_ttl` gives ([Drafts in the browser](Rewrite-1.6.4#writing-a-draft)).
 - Where the reply names `connect` or `folder`, the client sends every operation to R (below), and the two differ for the plugin only in whether anyone signs in.
 - The plugin waits for the reply in its `storage.load()` only where the URL names a record, and otherwise resolves at once and draws its controls once the reply comes.
 - Under the load lock, where core calls no `storage.load()`, the plugin asks as its `start` first runs.

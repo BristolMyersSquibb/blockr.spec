@@ -62,7 +62,7 @@ For a record that the user owns, saved five minutes ago, with two drafts waiting
   Until the listing comes, and where it fails, the menu holds its last three rows alone.
   The plugin lists the records as it starts, after each save, upload or delete of its own, and as a dialog of records opens.
 - The drafts button shows while any draft waits, as "1 draft" or "2 drafts", with today's tooltip, and opens the drafts ([Drafts in the browser](Rewrite-1.6.4)).
-- The save status reads "Not saved" before the first save, "Just now" after a save, and then how long ago the open version was saved, such as "5 mins ago", with the time of the save as its tooltip, and "Saved as draft" or "Autosave failed" as the plugin writes a draft, which it does in every app except under the load lock ([Drafts in the browser](Rewrite-1.6.4#writing-a-draft)).
+- The save status reads "Not saved" before the first save, "Just now" after a save, and then how long ago the open version was saved, such as "5 mins ago", with the time of the save as its tooltip, and "Saved as draft" or "Autosave failed" as the plugin writes a draft, which it does in every app except under the load lock and where the blockr option `storage_drafts` turns drafts off ([Drafts in the browser](Rewrite-1.6.4#writing-a-draft)).
   The plugin's `subscribe()` calls back each minute, so that the frontend draws the status again.
 - The Save menu holds "Save…" alone before the first save, and Save, "Save as new workflow…", Download, "Version history" and "Share…" after it, as today's does.
   Its Download gives the open version as the backend stores it, where today's gives the latest version even after the user opened an older one.
