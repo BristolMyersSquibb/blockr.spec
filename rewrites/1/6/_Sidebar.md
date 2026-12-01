@@ -5,7 +5,7 @@
 ### Design pages
 
 - [The storage API: operations, the client and the folder backend](Rewrite-1.6.1), settled
-- [The Connect backend: the visitor's key, pins and sharing](Rewrite-1.6.2), review
+- [The Connect backend: the visitor's key, pins and sharing](Rewrite-1.6.2), settled
 - [The controls and dialogs: opening, saving, New and the URL](Rewrite-1.6.3), review
 - [Drafts in the browser](Rewrite-1.6.4), review
 - [Records, links and app scripts across the switch](Rewrite-1.6.5), review

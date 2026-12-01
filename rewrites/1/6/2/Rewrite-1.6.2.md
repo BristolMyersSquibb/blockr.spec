@@ -1,5 +1,5 @@
 # The Connect backend: the visitor's key, pins and sharing
-Status: review. Design for [Record storage as a plugin](Rewrite-1.6).
+Status: settled on 2026-12-01. Design for [Record storage as a plugin](Rewrite-1.6).
 
 One of the design pages of blockr.storage ([Record storage as a plugin](Rewrite-1.6)): how R serves the storage API on Connect, with the key that it exchanges for the visitor's session token, what the visitor's role on Connect allows, the calls to Connect's API behind each operation, the pins that hold records, which R writes and reads itself, those that today's blockr.session saved included, the Connect tag, sharing and the search of users and groups, the fixtures that its tests run against, and what building it checks on a Connect server.
 It shapes the Work items of [Record storage as a plugin](Rewrite-1.6#work) that pass a plugin's request function the headers of the HTTP request that opened the session, exchange the visitor's session token for a key, and serve the storage API from R on Connect.
