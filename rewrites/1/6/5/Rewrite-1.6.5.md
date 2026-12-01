@@ -68,7 +68,7 @@ An upload stores a file only once `blockr_deser()` reads it, and skips any other
   So a link made today that names a version names one that today's stack saved, which the store refuses, since converting a record adds a version rather than changing one in place.
 - A link with `new` names no record.
   So it opens what such a URL opens, the board that R sent, as today's New does in an app that passes no loader ([The controls and dialogs](Rewrite-1.6.3#new)).
-- A link with `recover` and a draft's key opens the record that its `id` names, if any, since drafts leave the URL ([Drafts in the browser](Rewrite-1.6.4#offering-and-restoring)).
+- A link with `recover` and a draft's key opens the record that its `id` names, if any, since drafts leave the URL ([Drafts in the browser](Rewrite-1.6.4#the-drafts-button-and-its-dialog)).
 - A link with a bare `recover` opens the page as if the link held no `recover`.
   Today that link opens the list of drafts.
   Now the plugin's drafts button shows whenever a draft waits, and one click on it opens the drafts, so the link needs no list of its own ([The controls and dialogs](Rewrite-1.6.3#the-controls)).
@@ -99,8 +99,11 @@ What changes for an app script, each change argued on the page that it links:
 - The rack layer's exports go, since the storage API takes their place ([The storage API](Rewrite-1.6.1#the-operations)): `as_rack_id()`, `new_rack_id()`, `new_rack_record()`, and every function whose name starts with `rack_` but `rack_loader()` (above).
   A backend of a deployment's own that fills the rack generics becomes a service that speaks the storage API.
 - The blockr option `session_connect_tag` becomes `storage_tag`, which the Connect backend alone reads, and blockr.storage refuses the old name as the app starts ([The Connect backend](Rewrite-1.6.2#records-as-pins)).
-- The blockr options `session_autosave` and `session_draft_ttl` go, since the plugin writes drafts in every app and every draft expires after 7 days ([Drafts in the browser](Rewrite-1.6.4#writing-a-draft)).
-  A script drops them, and one that still sets them runs all the same, since nothing reads them any more.
+- The blockr options `session_autosave` and `session_draft_ttl` give way to `storage_drafts` and `storage_draft_ttl`, as the package's name moves from blockr.session to blockr.storage ([Drafts in the browser](Rewrite-1.6.4#writing-a-draft)).
+  The plugin writes drafts in every app, 5 seconds after a change by default, where `session_autosave` left them off unless it gave an interval.
+  So a script drops `session_autosave`, or sets `storage_drafts` to the seconds that it gave, and renames `session_draft_ttl` to `storage_draft_ttl`.
+  A script that still sets the old names runs all the same, since nothing reads them any more.
+  Unlike `session_mgmt_backend` and `session_connect_tag`, they raise no error as the app starts: ignoring those two would put records somewhere else, while ignoring these changes only when drafts are written and when they expire.
 
 ### Deployments
 
