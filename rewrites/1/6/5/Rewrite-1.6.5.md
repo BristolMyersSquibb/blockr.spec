@@ -53,12 +53,12 @@ An upload stores a file only once `blockr_deser()` reads it, and skips any other
 
 ### Today's drafts
 
-- The plugin leaves out of the listing every record whose key starts with `blockr-draft-`, as today's `rack_records()` does, since such a record is one of today's drafts, which the new stack keeps in the browser instead ([Drafts in the browser](Rewrite-1.6.4)).
-- So a key that a user picks may not start with `blockr-draft-`, since the listing would hide its record.
-  Today's `rack_create()` refuses such a key too (Today), and the key chooser says so as the user types ([The controls and dialogs](Rewrite-1.6.3#the-key)).
+- The plugin hides no key from the listing, so today's drafts show in it as records, where today's `rack_records()` leaves them out (Today).
+  The new stack keeps its drafts in the browser ([Drafts in the browser](Rewrite-1.6.4)), so no record of its own serves as a draft, and the key chooser refuses no prefix ([The controls and dialogs](Rewrite-1.6.3#the-key)).
 - Today's drafts are not offered again, since each holds a board of today's stack, which the plugin does not convert.
+  Each opens with core's error, as every version that today's stack saved does (Records and files saved today), and its owner may delete it.
   Unsaved work that one holds is the user's to restore before the switch.
-- A deployment may delete them with pins in R, and the migration notes say how.
+- A deployment deletes them with pins in R, so that they leave its visitors' listings, and the migration notes say how.
 
 ### Links made today
 

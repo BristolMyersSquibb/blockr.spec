@@ -113,8 +113,8 @@ The replies are those of [The storage API](Rewrite-1.6.1#the-once-per-page-reque
 - R builds the bundle from the board's text that the client sends, which R stores without reading it, as it does on every backend ([The storage API](Rewrite-1.6.1#serving-the-api-from-r)).
   A bundle that the client built would save R no call to Connect, since only R holds the key.
   The client would then have to write pins' format for one backend alone.
-- The backend refuses a key outside the key's rule, 3 to 64 letters, digits, hyphens and underscores, with `invalid_key` before it calls Connect, since Connect takes periods too ([The controls and dialogs](Rewrite-1.6.3#the-key)).
-- Connect's failures map to those of the storage API, whether R calls Connect's API or reads a version's files: a 404 to `not_found`, a 403 to `forbidden`, a 401 to `unauthorized`, and a 409 with Connect's code 26, a name that the owner holds already, to `key_taken` ([Connect's API](https://docs.posit.co/connect/api/), [The storage API](Rewrite-1.6.1#failures)).
+- The backend hands Connect the key as it is, and replies `invalid_key` where Connect refuses the name, so that a key follows Connect's own rule ([The storage API](Rewrite-1.6.1#records-and-versions), notes).
+- Connect's failures map to those of the storage API, whether R calls Connect's API or reads a version's files: a 404 to `not_found`, a 403 to `forbidden`, a 401 to `unauthorized`, a 409 with Connect's code 26, a name that the owner holds already, to `key_taken`, and a 400 with Connect's code 5, a name that Connect does not take, to `invalid_key` ([Connect's API](https://docs.posit.co/connect/api/), [The storage API](Rewrite-1.6.1#failures)).
   Any other failure replies `failed`, with the message of Connect's reply.
 - Without the Connect tag, the listing holds every pin that the visitor sees, as today's does, and a pin that holds no record shows only as it fails to open, since only its metadata tells, which the listing does not read.
 - A pin without the pin tag `blockr-session` holds no record, so `read_version` replies `not_found`, as today's refuses to open it (notes).
@@ -142,7 +142,7 @@ The replies are those of [The storage API](Rewrite-1.6.1#the-once-per-page-reque
 ### What building it checks
 
 - Building the backend checks on a Connect server with a Visitor API Key integration which role `GET /v1/roles` and `GET /v1/user` give for a visitor with the Publisher role on a key that the integration caps at Viewer, whether that key may create content, as today's README expects (Today), and which cap the integration that Connect adds by default has.
-- It also checks that `pins::pin_download()` reads a record that R saved, and that Connect gives the record's content item the category `pin`, by which the listing finds it.
+- It also checks that `pins::pin_download()` reads a record that R saved, one whose key holds a period among them, and that Connect gives the record's content item the category `pin`, by which the listing finds it.
 - It checks that a visitor with the Publisher role adds a version, on their own key, to a record that its owner shared with them `writable`, and which `app_role` the listing gives a visitor with the Viewer role on such a record.
 - It checks how `GET /v1/groups` fails on a server whose groups are turned off.
 - Its issue lists these under "To settle here", and the run records the responses as fixtures of the tests (above).
@@ -180,6 +180,9 @@ Uploading a bundle needs `bundles:upload` and `bundles:deploy`, and the rights o
 Connect treats an account whose role lacks `content:update` as a viewer of every content item, those that it is a collaborator of included ([Role permissions](https://docs.posit.co/connect/admin/user-management/role-permissions/)).
 Connect's groups API answers only where groups are turned on, through its setting `Authorization.UserGroups`, and fails otherwise, while no setting that a key may read says whether they are ([Connect's API](https://docs.posit.co/connect/api/)).
 A key whose role lacks `groups:read` sees only the groups that its user belongs to, though the Viewer, Publisher and Administrator roles all hold it by default.
+
+Connect's API takes for a content item's name letters, digits, periods, hyphens and underscores, and its error code 5 says that the name must be 3 to 64 of them, though the API's description of the property gives no length ([Connect's API](https://docs.posit.co/connect/api/)).
+The pins package creates a content item only for a name of letters, digits, hyphens and underscores ([R/board_connect.R#L504-L519](https://github.com/rstudio/pins-r/blob/335be1f83d889d3bd1ad9d149f3a06a1059ff4c9/R/board_connect.R#L504-L519)), while its reads check no name ([#L459-L502](https://github.com/rstudio/pins-r/blob/335be1f83d889d3bd1ad9d149f3a06a1059ff4c9/R/board_connect.R#L459-L502)), so `pins::pin_download()` reads a record whose key holds a period too (condition 4).
 
 A content item keeps its name once `POST /v1/content` has created it, so `create_record` deletes the content item where its first version fails, and the key is free again.
 Connect gives its search of content, the bundles of a content item and its users in pages, 20 bundles to a page by default, so the backend follows the pages, as today's search does ([R/connect.R#L550-L584](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/connect.R#L550-L584)).
