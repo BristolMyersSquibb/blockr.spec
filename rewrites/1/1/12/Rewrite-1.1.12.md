@@ -38,7 +38,7 @@ Three mechanisms extend a board, two on main and one on `js-state`:
 | Today | Where it goes |
 |---|---|
 | `preserve_board`, with core's Import and Export | Core's storage plugin, which saves a board as a download and opens an upload, and which an app runs unless another available package gives a storage plugin ([Storage](#storage)) |
-| `manage_project()` of blockr.session | Its storage plugin ([Session management as a storage plugin](Rewrite-1.6)) |
+| `manage_project()` of blockr.session | The storage plugin of blockr.storage, as blockr.session is renamed ([Record storage as a plugin](Rewrite-1.6)) |
 | `generate_code`, core's and blockr.code's `generate_flat_code()` ([blockr.code R/plugin.R#L31-L35](https://github.com/BristolMyersSquibb/blockr.code/blob/72b20d6911496e4edc9ee64db758e70ebf3f50ca/R/plugin.R#L31-L35)) | The plugin of blockr.code ([Code export as a plugin](Rewrite-1.5)) |
 | `manage_blocks`, `manage_links`, `manage_stacks` and `edit_stack`, with the dock's Edit board extension | Core's Edit board plugin, which runs core's commands under every frontend and which `serve()` gives an app by default ([The Edit board plugin](Rewrite-1.1.15)) |
 | `edit_block`, `notify_user` and `ctrl_block` | Where the notes of [Client-drawn dock](Rewrite-1.2) put them: core's commands and board actions ([Board actions](Rewrite-1.1.16)), with the cards and notifications of the frontend |
@@ -147,7 +147,7 @@ A later version may let `serve()` take a listing of the app's own, whose plugin 
 ### Plugin classes
 
 In R, core defines two plugin classes beside `plugin` for other classes to extend, `frontend_plugin` and `storage_plugin`, since every page relies on what each does (below).
-A package's class extends one of them or `plugin` itself, as blockr.session's is `c("session_plugin", "storage_plugin", "plugin")`.
+A package's class extends one of them or `plugin` itself, as blockr.storage's is `c("record_storage_plugin", "storage_plugin", "plugin")`.
 Core's own plugins do so too: its basic frontend is `c("basic_frontend_plugin", "frontend_plugin", "plugin")`, its storage plugin `c("file_storage_plugin", "storage_plugin", "plugin")` and its Edit board plugin `c("edit_board_plugin", "plugin")` ([The frontend](#the-frontend), [Storage](#storage), [The Edit board plugin](Rewrite-1.1.15#the-plugin)).
 R's `serve()` reads them to run core's basic frontend and storage plugin only where no other row is a frontend or a storage plugin, and to refuse rows that hold no frontend, or two frontends or two storage plugins besides core's ([Which plugins a board has](#which-plugins-a-board-has)).
 R calls a plugin class's methods of `plugin_version()` and `plugin_requests()` as `serve()` builds the app, on the plugin that the class's constructor makes, for each class of the app's plugins, and the app holds what they give, so that a request, which names the plugin's class by its id alone, finds its function there ([A plugin's requests](#a-plugins-requests)).
@@ -258,12 +258,12 @@ storage: {                                          // core's storage plugin's
 
 Core lists its class with a module of its own, as it lists its basic frontend's, and it keeps no state, so the board holds nothing for it, while an app runs it unless its rows hold another storage plugin ([Which plugins a board has](#which-plugins-a-board-has)).
 A frontend draws the controls of `core.plugins.storage()`, the `storage` of the app's storage plugin, and draws none where the app holds none ([What a frontend offers other plugins](#what-a-frontend-offers-other-plugins)).
-The storage plugin of blockr.session saves to Connect and opens from it, and its controls show the record's key, its save status and its versions ([Session management as a storage plugin](Rewrite-1.6)).
+The storage plugin of blockr.storage saves to Connect and opens from it, and its controls show the record's key, its save status and its versions ([Record storage as a plugin](Rewrite-1.6)).
 
-An app holds its storage plugin as it holds any other, among the rows of `plugins`, so that an app with blockr.session installed saves to Connect by default, and one that keeps core's storage leaves blockr.session's plugin out:
+An app holds its storage plugin as it holds any other, among the rows of `plugins`, so that an app with blockr.storage installed saves to Connect by default, and one that keeps core's storage leaves blockr.storage's plugin out:
 
 ```r
-serve(new_board(blocks = blks), plugins = subset(available_plugins(), package != "blockr.session"))
+serve(new_board(blocks = blks), plugins = subset(available_plugins(), package != "blockr.storage"))
 ```
 
 An app holds at most one storage plugin, since `serve()` refuses a second besides core's.
@@ -272,11 +272,11 @@ So a board that a user saved as a download through core's storage plugin saves t
 So a deployment alone chooses where its pages save, through the packages it installs and the rows its script passes to `serve()`.
 
 The three kinds are core's, so a frontend draws the controls of every storage plugin, of a package it does not know too.
-What a storage plugin cannot build from them, such as the sharing settings of session management or every version of a record, it draws in a dialog of its own, which one of its controls opens and which takes its look from blockr.ui's design system, as every plugin's UI does ([Plugin classes](#plugin-classes)).
+What a storage plugin cannot build from them, such as the sharing settings of blockr.storage or every version of a record, it draws in a dialog of its own, which one of its controls opens and which takes its look from blockr.ui's design system, as every plugin's UI does ([Plugin classes](#plugin-classes)).
 A kind that core adds later needs a rule for a frontend built before it, such as skipping its controls, which the version of core that adds it settles.
-A storage plugin keeps no state in the board, since the record a board was opened from is the URL's and the plugin's own, as [Session management as a storage plugin](Rewrite-1.6) has it.
+A storage plugin keeps no state in the board, since the record a board was opened from is the URL's and the plugin's own, as [Record storage as a plugin](Rewrite-1.6) has it.
 Nor does it key a record on the board's name, which a rename changes at any time while some backends cannot rename a key, so a frontend's field for the name renames the board alone ([The dock's navbar](Rewrite-1.2.5#the-docks-own-parts)).
-This settles the open question of [Session management as a storage plugin](Rewrite-1.6#open-questions) on whether storage becomes an interface of core.
+This settles the open question of [Record storage as a plugin](Rewrite-1.6#open-questions) on whether storage becomes an interface of core.
 
 ### Which plugins a board has
 
@@ -287,8 +287,8 @@ An app runs at most one plugin of each class, among them one frontend ([The fron
 The app's plugins are those of the rows that `serve()` takes in `plugins`, which R sends in its reply to `hello`, and they run on every board that the app opens, the opening board among them, whatever state a board holds.
 The rows are a data frame that gives each plugin's class in `package` and `id`, as the rows of `blocks` give block classes ([Block classes in R](Rewrite-1.1.5#registration)).
 They default to `available_plugins()`, a row for each plugin class that an available package lists, so that an app runs every plugin that its packages offer unless its script narrows them, as it offers every available block class.
-A script narrows them with plain R, as `subset(available_plugins(), package != "blockr.session")` does, and gives no YAML file, as it may for block classes, since an app runs few plugins, which its script chooses ([blockr.core#562](https://github.com/BristolMyersSquibb/blockr.core/pull/562)).
-Core's basic frontend runs only where no other row is a frontend, and core's storage plugin only where no other row is a storage plugin, so that an app with blockr.dock installed draws with the dock, and one with blockr.session saves to Connect, without its script naming either.
+A script narrows them with plain R, as `subset(available_plugins(), package != "blockr.storage")` does, and gives no YAML file, as it may for block classes, since an app runs few plugins, which its script chooses ([blockr.core#562](https://github.com/BristolMyersSquibb/blockr.core/pull/562)).
+Core's basic frontend runs only where no other row is a frontend, and core's storage plugin only where no other row is a storage plugin, so that an app with blockr.dock installed draws with the dock, and one with blockr.storage saves to Connect, without its script naming either.
 Rows that hold two frontends or two storage plugins besides core's, or no frontend, stop the app as it starts, naming them, so that where two frontends are installed, the script drops one of them.
 So an app whose script passes no plugins, where no other package gives a frontend or a storage plugin, draws the board with core's basic frontend, saves it as a download and opens an upload, and lets the user add blocks and edit links and stacks, as today's `serve()` gives a core board its UI, `preserve_board` and `manage_blocks` ([The Edit board plugin](Rewrite-1.1.15#what-serve-gives-by-default)).
 Rows that a script passes replace the default, so they hold a frontend, which `serve()` refuses to do without, and a storage plugin wherever the app's pages save.
@@ -311,8 +311,8 @@ So the app sets the plugins that run on every board that it opens, and the page 
 - A board saved before an app added the assistant to its plugins runs the assistant as it opens, from its class's default state, as a plugin that `serve()` takes reaches every board today ([Today](#today)).
 - A board keeps the state of its DAG and of blockr.md's plugin, with every document in it, where the app runs both, and drops the state of either where the app does not run it.
 - A board made in a core app holds nothing for its frontend, since core's basic frontend keeps no state, so in a dock app the dock lays it out from its default, while a board that holds the state of a frontend of another class drops it.
-- A board saved as a download holds nothing for core's storage plugin, and opened in a Connect app through session management it saves to Connect from then on ([Storage](#storage)).
-- A board that the app's storage plugin names in place of the opening board, through its class's `storage.load()`, runs the app's plugins too, so a record that session management opens from a URL as the page starts runs the plugins that the app script passed to `serve()`, each with the state that the record holds for it.
+- A board saved as a download holds nothing for core's storage plugin, and opened in a Connect app through blockr.storage it saves to Connect from then on ([Storage](#storage)).
+- A board that the app's storage plugin names in place of the opening board, through its class's `storage.load()`, runs the app's plugins too, so a record that blockr.storage opens from a URL as the page starts runs the plugins that the app script passed to `serve()`, each with the state that the record holds for it.
 - A dock board opened in an app without blockr.dock drops the dock's state, which the client names, and draws with the app's frontend, as in a core app.
 
 No change adds a plugin or removes one, since the app sets the plugins: a patch changes a plugin's state at or below `/plugins/{id}`, as `/plugins/blockr.graph-graph_plugin/positions/a`, and the store refuses one that adds or removes what the board holds for a plugin, as an `add` or a `remove` at `/plugins/blockr.graph-graph_plugin` would ([Board updates](Rewrite-1.1.2#plugins)).
@@ -348,7 +348,7 @@ Whoever calls `CoreApi.request()` names one of the app's plugins by its class's 
 So R calls no method of `plugin_requests()` to answer a request, and reads no package's listing for it, in whatever process runs the app, and refuses a request of a plugin class that the app does not run.
 A method of `plugin_requests()` that gives anything but a list of functions by name stops `serve()`, as a method of `plugin_version()` does that gives no whole number from 1.
 R calls the request's function with the args that the client passes, by name, with the request's body in `file` where the function takes it, and with the blocks that the request reads in `reads`, by block id, each a list of the block's `result` and its block expression `expr`.
-Where the function takes `headers`, R passes it the headers of the HTTP request that opened the session, as the transport gives them, so that a request reads what a server attaches there, such as the session token of a Connect visitor, without Shiny's session ([Session management as a storage plugin](Rewrite-1.6#proposal)).
+Where the function takes `headers`, R passes it the headers of the HTTP request that opened the session, as the transport gives them, so that a request reads what a server attaches there, such as the session token of a Connect visitor, without Shiny's session ([Record storage as a plugin](Rewrite-1.6#proposal)).
 Core has those blocks evaluated first, even off screen, as for a one-time evaluation ([Evaluation in the client](Rewrite-1.1.10#demand)).
 A plugin's request may write, so the client never keeps its answer ([Wire protocol](Rewrite-1.1.9#requests)).
 It may answer with a file, through `new_reply_body()`, and report how far it has come through `report_progress()`.
@@ -505,7 +505,7 @@ Both become plugins of their own, and the board holds only the state of a plugin
 - The conversion outside core ([Serialization](Rewrite-1.1.4#files)) turns a dock board into a board that holds the state of the dock plugin, taken from the dock board's `views` and `grids`, and the state of a plugin for each extension class that keeps any, under the class's id and taken from the extension's, each class at version 1.
   A board with two extensions of one class, such as two documents of blockr.md, converts into one state of that class's plugin that holds both, as the conversion in blockr.convert merges them.
 - An app script keeps building its board with `new_dock_board()`, which returns a board that holds the state of the dock plugin and of the plugins that the script gives it in `plugins`, while the app runs those plugins where their packages are available, as by default, which [Saved boards and app scripts across the switch](Rewrite-1.2.2) settles in detail.
-- An app script that sets storage through `serve(plugins = custom_plugins(manage_project()))` passes no plugins instead, since blockr.session's storage plugin runs by default where blockr.session is installed, from where it reaches every board that the app opens.
+- An app script that sets storage through `serve(plugins = custom_plugins(manage_project()))` passes no plugins instead, since blockr.storage's storage plugin runs by default where blockr.storage is installed, from where it reaches every board that the app opens.
 - An app script that sets code export through `serve(plugins = custom_plugins(generate_flat_code()))`, as blockr.code's README does ([blockr.code README.Rmd#L43-L56](https://github.com/BristolMyersSquibb/blockr.code/blob/72b20d6911496e4edc9ee64db758e70ebf3f50ca/README.Rmd#L43-L56)), passes no plugins either, since blockr.code's plugin runs by default where blockr.code is installed, from where it reaches every board that the app opens, as `serve()` gives it to every board today.
 - Either script, for a core board, keeps core's basic frontend and its Edit board plugin without naming them, since both run by default too, as `custom_plugins()` kept every default that it did not replace, `preserve_board` and `manage_blocks` among them ([The Edit board plugin](Rewrite-1.1.15#boards-and-app-scripts-from-today)).
 - An app script that defines a dock extension of its own with `new_dock_extension()` cannot define a plugin class in its place, since a plugin class comes from a package ([A plugin](#a-plugin)).

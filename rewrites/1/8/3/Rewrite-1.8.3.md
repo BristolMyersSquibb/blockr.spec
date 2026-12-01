@@ -36,7 +36,7 @@ The method for a constructor stops with `blockr_deser_missing_pkg` where the con
 A block that cannot be rebuilt stops the whole read, unless the blockr option `deser_on_error` is `"drop"`, which drops the block and logs a warning ([#L363-L398](https://github.com/BristolMyersSquibb/blockr.core/blob/5abaa52bc04bf202dab9c6e17772f2a170b10a38/R/utils-serdes.R#L363-L398)).
 On `js-state`, blockr.core has no `blockr_deser()` any more.
 
-Today's files come from core's Export, the dock's Import and Export, and blockr.session, which stores each board as a pin, under the visitor's own account on Connect ([Session management as a storage plugin](Rewrite-1.6)).
+Today's files come from core's Export, the dock's Import and Export, and blockr.session, which stores each board as a pin, under the visitor's own account on Connect ([Record storage as a plugin](Rewrite-1.6)).
 Today's files are read with typedjson's `json_read()` and `json_read_str()`, whose `code` is `TRUE` by default, while `code = FALSE` came after its release 0.1.2 ([nbenn/typedjson#122](https://github.com/nbenn/typedjson/pull/122)).
 
 ## Proposal
@@ -74,13 +74,13 @@ The client and `serve()` refuse a file without a `format` with an error that nam
 
 No app converts a file as it opens it (condition 4).
 Whoever converts does so on purpose, for the files that they keep, and sees the warning that names what each conversion left out (above).
-The storage plugin of blockr.session opens a record's board through the client, so it refuses a record that blockr.session stored today, and a file of today's stack that a user uploads, with the same error ([Records, links and app scripts across the switch](Rewrite-1.6.5#records-and-files-saved-today)).
-A deployment converts the records that it keeps with `convert_file()`, and writes each JSON board back as a new version of its record, as the migration notes of blockr.session say.
+The storage plugin of blockr.storage opens a record's board through the client, so it refuses a record that blockr.session stored today, and a file of today's stack that a user uploads, with the same error ([Records, links and app scripts across the switch](Rewrite-1.6.5#records-and-files-saved-today)).
+A deployment converts the records that it keeps with `convert_file()`, and writes each JSON board back as a new version of its record, as the migration notes of blockr.storage say.
 
 ### The migration notes
 
 Each package whose functions app scripts call, and which the switch changes, writes migration notes, a vignette, which list each change of a script, with what takes the place of each function that goes, written so that an AI can apply them ([State in JS](Rewrite-1#migration)).
-They are Work on the part of each package: blockr.core's ([blockr.core#445](https://github.com/BristolMyersSquibb/blockr.core/issues/445)), blockr.dock's ([Client-drawn dock](Rewrite-1.2#work)), blockr.graph's ([Client-drawn DAG](Rewrite-1.3#work)), blockr.assistant's ([blockr.assistant#240](https://github.com/BristolMyersSquibb/blockr.assistant/issues/240)), blockr.code's ([Code export as a plugin](Rewrite-1.5#work)), blockr.session's ([Session management as a storage plugin](Rewrite-1.6#work)) and the meta-package blockr's ([The `blockr` meta-package](Rewrite-1.8.5#its-function-and-its-vignettes)), and each block package's as it is ported.
+They are Work on the part of each package: blockr.core's ([blockr.core#445](https://github.com/BristolMyersSquibb/blockr.core/issues/445)), blockr.dock's ([Client-drawn dock](Rewrite-1.2#work)), blockr.graph's ([Client-drawn DAG](Rewrite-1.3#work)), blockr.assistant's ([blockr.assistant#240](https://github.com/BristolMyersSquibb/blockr.assistant/issues/240)), blockr.code's ([Code export as a plugin](Rewrite-1.5#work)), blockr.storage's ([Record storage as a plugin](Rewrite-1.6#work)) and the meta-package blockr's ([The `blockr` meta-package](Rewrite-1.8.5#its-function-and-its-vignettes)), and each block package's as it is ported.
 The package blockr.md has no part yet, so its notes wait for one, and the notes of blockr.outline and blockr.viz, outside the workspace, are their maintainers' to write.
 
 ### Testing

@@ -1,13 +1,13 @@
 # Drafts in the browser
-Status: review. Design for [Session management as a storage plugin](Rewrite-1.6).
+Status: review. Design for [Record storage as a plugin](Rewrite-1.6).
 
-One of the design pages of session management ([Session management as a storage plugin](Rewrite-1.6)): the drafts of unsaved work that the plugin keeps in the browser's own storage, where in the browser they live, what a draft holds, when the plugin writes one, to whom it offers a draft, the drafts button and its dialog, restoring and discarding a draft, when a draft goes, and how long the browser keeps what the plugin stores.
-It shapes the Work item of [Session management as a storage plugin](Rewrite-1.6#work) that writes drafts of unsaved work and offers them again.
+One of the design pages of blockr.storage ([Record storage as a plugin](Rewrite-1.6)): the drafts of unsaved work that the plugin keeps in the browser's own storage, where in the browser they live, what a draft holds, when the plugin writes one, to whom it offers a draft, the drafts button and its dialog, restoring and discarding a draft, when a draft goes, and how long the browser keeps what the plugin stores.
+It shapes the Work item of [Record storage as a plugin](Rewrite-1.6#work) that writes drafts of unsaved work and offers them again.
 The save status that says "Saved as draft" or "Autosave failed" is [The controls and dialogs](Rewrite-1.6.3#the-controls)'s.
 
 ## What must hold
 
-1. Outside the load lock, unsaved work survives a crash of R's process, of the page or of the browser, with no blockr option to set, and the same browser offers it again to the same user ([Session management as a storage plugin](Rewrite-1.6#what-must-hold), condition 5).
+1. Outside the load lock, unsaved work survives a crash of R's process, of the page or of the browser, with no blockr option to set, and the same browser offers it again to the same user ([Record storage as a plugin](Rewrite-1.6#what-must-hold), condition 5).
 2. A draft costs no call to a backend, and works with every backend and without one.
 3. The plugin offers a draft only to the user who wrote it, in the app that wrote it, where the pages on which nobody is signed in count as one user.
 4. Two pages on one record keep their drafts apart, and so do two boards that one page opens in turn, so that no board's unsaved work overwrites another's.
@@ -134,6 +134,7 @@ A page that stays hidden while another page deletes its draft writes the draft a
 So where the browser closes first, a discarded draft stays discarded, as the user asked in the other page, and a restored one lives on in the copy that the restoring page wrote.
 
 The store never changes a board in place ([State in JS](Rewrite-1#principles)), so a look at which `core.store.board()` returns the object that the last look read, as when the page hides or shows with no change since, needs neither `core.store.save()` nor a comparison.
+Nor does a look at which it returns the object that the plugin kept as the board opened or as a save landed, which finds no unsaved work ([The storage API](Rewrite-1.6.1#records-and-versions)).
 Such a look only checks, where the board holds unsaved work, that the board's draft is still in the browser, by one read of its id.
 
 </details>

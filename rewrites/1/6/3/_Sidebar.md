@@ -1,3 +1,3 @@
 **Top:** [Home](Home)
 
-**Up:** [Session management as a storage plugin](Rewrite-1.6)
+**Up:** [Record storage as a plugin](Rewrite-1.6)
