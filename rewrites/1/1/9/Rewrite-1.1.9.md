@@ -273,7 +273,7 @@ A later `hello` drops the bodies that the transport holds for the session too, t
 Leaving Shiny later replaces this module and nothing else.
 
 The transport calls `session$allowReconnect(TRUE)`, so that a page whose session the server ended while the page lived on, after a network drop longer than the server waits or a server restart, starts a new session with a `hello`, and keeps its board (above).
-An R process that exits ends the page instead: Shiny Server's proxy closes the page's connection with a code that forbids a new session, and its client covers the page until the user reloads it, so the board then survives as session management last saved it ([Session management as a storage plugin](Rewrite-1.6)).
+An R process that exits ends the page instead: Shiny Server's proxy closes the page's connection with a code that forbids a new session, and its client covers the page until the user reloads it, so the board then survives as blockr.storage last saved it ([Record storage as a plugin](Rewrite-1.6)).
 Keeping a page alive through a crash, by hiding that cover or starting a new session when the user asks, goes against what the proxy signals and is left for later, which the protocol allows already, since a client that holds a board keeps it through a new session's `hello`.
 
 ## Open questions

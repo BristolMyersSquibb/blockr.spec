@@ -1,16 +1,16 @@
 # The controls and dialogs: opening, saving, New and the URL
-Status: review. Design for [Session management as a storage plugin](Rewrite-1.6).
+Status: review. Design for [Record storage as a plugin](Rewrite-1.6).
 
-One of the design pages of session management ([Session management as a storage plugin](Rewrite-1.6)): the storage controls that every frontend draws for the plugin, with their rows and states, the dialogs of the plugin's own, opening a record as the page starts and later, saving, the key chooser and the rule that a key follows, New, how the URL follows the open record, the controls where the plugin has no backend or may not save, the avatar and the plugin's notifications.
-It shapes the Work items of [Session management as a storage plugin](Rewrite-1.6#work) that let a plugin open the board that R sent, rebuild session management with its controls and its dialogs, offer Save, Open and New where the plugin has no backend, and open the record that a URL names.
+One of the design pages of blockr.storage ([Record storage as a plugin](Rewrite-1.6)): the storage controls that every frontend draws for the plugin, with their rows and states, the dialogs of the plugin's own, opening a record as the page starts and later, saving, the key chooser and the rule that a key follows, New, how the URL follows the open record, the controls where the plugin has no backend or may not save, the avatar and the plugin's notifications.
+It shapes the Work items of [Record storage as a plugin](Rewrite-1.6#work) that let a plugin open the board that R sent, rebuild today's session management as Record storage with its controls and its dialogs, offer Save, Open and New where the plugin has no backend, and open the record that a URL names.
 The operations behind the controls are [The storage API](Rewrite-1.6.1)'s, and the drafts button with its dialog is [Drafts in the browser](Rewrite-1.6.4)'s.
 
 ## What must hold
 
-1. Every control and dialog of today's piece of the navbar has its place among the storage controls or in a dialog of the plugin's own, but for what [Session management as a storage plugin](Rewrite-1.6#today) drops with its reason, and every frontend draws the controls with its own components ([Plugins](Rewrite-1.1.12#storage)).
-2. Opening a record, saving, "Save as new workflow…" and New reload no page ([Session management as a storage plugin](Rewrite-1.6#what-must-hold), condition 1).
-3. The URL names the open record by its key, its owner and its version, in `id`, `user` and `version`, from the moment the record opens and after each save ([Session management as a storage plugin](Rewrite-1.6#what-must-hold), condition 3).
-4. A board that no record holds asks for a key at its first save, and Save adds a version only to the record that the plugin opened ([Session management as a storage plugin](Rewrite-1.6#what-must-hold), condition 4).
+1. Every control and dialog of today's piece of the navbar has its place among the storage controls or in a dialog of the plugin's own, but for what [Record storage as a plugin](Rewrite-1.6#today) drops with its reason, and every frontend draws the controls with its own components ([Plugins](Rewrite-1.1.12#storage)).
+2. Opening a record, saving, "Save as new workflow…" and New reload no page ([Record storage as a plugin](Rewrite-1.6#what-must-hold), condition 1).
+3. The URL names the open record by its key, its owner and its version, in `id`, `user` and `version`, from the moment the record opens and after each save ([Record storage as a plugin](Rewrite-1.6#what-must-hold), condition 3).
+4. A board that no record holds asks for a key at its first save, and Save adds a version only to the record that the plugin opened ([Record storage as a plugin](Rewrite-1.6#what-must-hold), condition 4).
 5. A key that one backend takes, every backend takes, so that a record moves between backends under its key.
 
 ## Today

@@ -137,14 +137,14 @@ The client guides of the other packages have the same shape, with areas and flow
 - The guide of blockr.dock covers its frontend, its views and grids, its panels and the places that it offers plugins.
 - The guide of blockr.graph covers how it draws the DAG, its commands and its plugin state.
 - The guide of blockr.assistant covers its agent loop in the browser, its tools and its chat.
-- The guides of blockr.code and blockr.session cover their plugins and their requests to R.
+- The guides of blockr.code and blockr.storage cover their plugins and their requests to R.
 - The guide of each block package covers the UI modules of its block classes, the schemas of their state and the requests of its block classes, once those have moved to the new stack.
 
 ### Ownership and checks
 
 Wrap-up owns the documentation build, the new steps of blockr.ci's workflows, and the references and client guides of the packages on `js-state` already: core, blockr.ui, the dock, the DAG and the assistant.
 The implementation parts keep the user guides and migration notes that they already list.
-A package whose `js-state` branch starts later, such as blockr.code, blockr.session, blockr.md or a block package, gets no issue of this page's spec.
+A package whose `js-state` branch starts later, such as blockr.code, blockr.storage, blockr.md or a block package, gets no issue of this page's spec.
 It sets up the documentation build and the site under `dev/` on that branch, following the packages before it, and its reference and client guide grow with its client from there.
 Once a package's guide and documentation comments exist, a pull request that changes its client updates them too, as the Conventions of [State in JS](Rewrite-1#conventions) say.
 

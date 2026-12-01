@@ -140,7 +140,7 @@ The preset keeps it open, since every package imports its icons through `@blockr
 
 ## An empty New, and New in core's storage plugin
 
-Session management's "New workflow" opens the board that R sent, blocks included ([Session management as a storage plugin](Rewrite-1.6#proposal)), as today's New does in an app that passes no loader to `serve()`.
+The "New workflow" of blockr.storage opens the board that R sent, blocks included ([Record storage as a plugin](Rewrite-1.6#proposal)), as today's New does in an app that passes no loader to `serve()`.
 Today's `rack_loader()` gives New an empty board instead: the script's board without its blocks, links and stacks, with its board options and the state of its extensions.
 A second row, "New empty workflow", could give that board, and core's storage plugin could offer New and New empty beside Save and Open, so that a core app starts over without a reload.
 It would remove the reload that starting over takes in a core app, and the empty board that a script would otherwise serve so that New starts empty.

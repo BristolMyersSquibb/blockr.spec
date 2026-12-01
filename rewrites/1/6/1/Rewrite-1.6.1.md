@@ -1,8 +1,8 @@
 # The storage API: operations, the client and the folder backend
-Status: review. Design for [Session management as a storage plugin](Rewrite-1.6).
+Status: review. Design for [Record storage as a plugin](Rewrite-1.6).
 
-One of the design pages of session management ([Session management as a storage plugin](Rewrite-1.6)): the operations through which the plugin reaches every backend, with their args, their replies and their failures, what a record and a version are to them, who the user is, which a service learns from the sign-in that it shares with the app, how the plugin chooses its backend and learns of it in its once-per-page request, a service of a deployment's own, which speaks the storage API in any language, how R serves the API on pins, on Connect or on a pins folder, and the folder backend, through which R serves it on a pins folder of its own disk.
-It shapes the Work items of [Session management as a storage plugin](Rewrite-1.6#work) that send the storage plugin's requests while its `storage.load()` runs, write the storage API's description and its client, document the API in a vignette, and serve it from R on a pins folder and on Connect.
+One of the design pages of blockr.storage ([Record storage as a plugin](Rewrite-1.6)): the operations through which the plugin reaches every backend, with their args, their replies and their failures, what a record and a version are to them, who the user is, which a service learns from the sign-in that it shares with the app, how the plugin chooses its backend and learns of it in its once-per-page request, a service of a deployment's own, which speaks the storage API in any language, how R serves the API on pins, on Connect or on a pins folder, and the folder backend, through which R serves it on a pins folder of its own disk.
+It shapes the Work items of [Record storage as a plugin](Rewrite-1.6#work) that send the storage plugin's requests while its `storage.load()` runs, write the storage API's description and its client, document the API in a vignette, and serve it from R on a pins folder and on Connect.
 How R calls Connect behind the same operations is [The Connect backend](Rewrite-1.6.2)'s, and what the controls and the dialogs do with them is [The controls and dialogs](Rewrite-1.6.3)'s.
 
 ## What must hold
@@ -10,8 +10,8 @@ How R calls Connect behind the same operations is [The Connect backend](Rewrite-
 1. The plugin reaches every backend through the storage API alone, whose client in the browser sends each operation to a service or to R, so that the controls and the dialogs know no backend.
 2. A service speaks the storage API from its description alone, in any language, and keeps a database, S3 or other storage behind it, with that storage's own credentials, such as a database's password, out of the browser.
 3. A service needs only the nine operations that every backend gives, and may leave out sharing, the five operations `access`, `set_access`, `share`, `unshare` and `find_users`, as the folder backend does, while on Connect the plugin shares records and sets who may open them, as today.
-4. No call to a service goes through R, while R serves the API itself on pins, on Connect with the visitor's key or on a pins folder, for demos, examples and an easy setup ([Session management as a storage plugin](Rewrite-1.6#what-must-hold), condition 2).
-5. Creating a record under a key that another record of its owner holds fails, so that a first save never adds a version to another record ([Session management as a storage plugin](Rewrite-1.6#what-must-hold), condition 4).
+4. No call to a service goes through R, while R serves the API itself on pins, on Connect with the visitor's key or on a pins folder, for demos, examples and an easy setup ([Record storage as a plugin](Rewrite-1.6#what-must-hold), condition 2).
+5. Creating a record under a key that another record of its owner holds fails, so that a first save never adds a version to another record ([Record storage as a plugin](Rewrite-1.6#what-must-hold), condition 4).
 6. A service learns who the user is from the sign-in that it shares with the app, through the browser's cookies, and on Connect from the header that Connect passes an API on the app's server, so that neither R nor the plugin holds a credential of it, while the API fixes only what the plugin needs to know: who the user is, or that nobody is signed in.
 
 ## Today
@@ -120,14 +120,14 @@ Every backend gives the first nine, the four of them that change records where i
 ### Choosing the backend
 
 - A service that speaks the storage API is the main backend going forward, while R serves the API on pins, on Connect or on a pins folder, for demos, examples and an easy setup.
-- The blockr option `session_backend` is `"pins"`, its default, or the URL of a service that speaks the API, so that a database, S3 or other storage, such as the PocketBase that [blockr.session#27](https://github.com/BristolMyersSquibb/blockr.session/issues/27) asks for, sits behind a service of the deployment's own, in any language, which also keeps the credentials of that storage out of the browser.
+- The blockr option `storage_backend` is `"pins"`, its default, or the URL of a service that speaks the API, so that a database, S3 or other storage, such as the PocketBase that [blockr.session#27](https://github.com/BristolMyersSquibb/blockr.session/issues/27) asks for, sits behind a service of the deployment's own, in any language, which also keeps the credentials of that storage out of the browser.
 - Where it is `"pins"`, R serves the API on pins, on the first of these boards that applies:
-  1. The pins folder that the blockr option `session_folder` names, wherever R runs, Connect included (below).
+  1. The pins folder that the blockr option `storage_folder` names, wherever R runs, Connect included (below).
   2. Off Connect, `pins::board_local()` (below).
   3. On Connect, a board on the visitor's key ([The Connect backend](Rewrite-1.6.2#the-visitors-key)), while the plugin has no backend for a visitor without a key ([The controls and dialogs](Rewrite-1.6.3#without-a-backend)).
-- No setting is guessed: as the app starts, blockr.session refuses a value of `session_backend` other than `"pins"` or a URL, `session_folder` beside a URL, and today's `session_mgmt_backend` whatever its value, so that a setting that would do nothing fails rather than being ignored.
+- No setting is guessed: as the app starts, blockr.storage refuses a value of `storage_backend` other than `"pins"` or a URL, `storage_folder` beside a URL, `storage_tag` where R serves no Connect backend, beside a URL or `storage_folder` or off Connect, and today's `session_mgmt_backend` and `session_connect_tag` whatever their values, so that a setting that would do nothing fails rather than being ignored.
 - R makes this choice in its reply to the once-per-page request (below), so that the plugin asks R once as the page starts.
-  Reading `session_backend` through `core.blockrOption()` would cost a request to R of its own, ahead of that one ([Board options and blockr options](Rewrite-1.1.13#blockr-options)).
+  Reading `storage_backend` through `core.blockrOption()` would cost a request to R of its own, ahead of that one ([Board options and blockr options](Rewrite-1.1.13#blockr-options)).
 - R makes every call to Connect, on the visitor's key, which no reply carries to the browser, while no call to a service goes through R ([The Connect backend](Rewrite-1.6.2#the-visitors-key)).
 - The browser's own storage holds no record, since it keeps a record in one browser alone, which may clear it.
 - The plugin takes the initials of the user from the operation `user`, which R answers from Connect's API on Connect, and a service answers itself.
@@ -135,13 +135,13 @@ Every backend gives the first nine, the four of them that change records where i
 
 ### The once-per-page request
 
-- The plugin asks R through its request `storage_backend` as its `storage.load()` runs, which core sends though no board is open yet ([Drawing the board](Rewrite-1.1.8#starting-the-page)).
+- The plugin asks R through its request `backend` as its `storage.load()` runs, which core sends though no board is open yet ([Drawing the board](Rewrite-1.1.8#starting-the-page)).
 - Its reply names the backend, by the first of these cases that holds:
 
 | Reply | Where |
 |---|---|
-| `{ backend: "service", url }`, with the URL that `session_backend` gives | That blockr option is a URL |
-| `{ backend: "folder" }`, for the folder backend (below) | The blockr option `session_folder` names a folder, or R runs off Connect |
+| `{ backend: "service", url }`, with the URL that `storage_backend` gives | That blockr option is a URL |
+| `{ backend: "folder" }`, for the folder backend (below) | The blockr option `storage_folder` names a folder, or R runs off Connect |
 | `{ backend: "none", missing: "integration" }` | R runs on Connect, and no Visitor API Key integration is associated with the app, as on an app open to anyone without a login, with which Connect associates none |
 | `{ backend: "none", missing: "sign_in" }` | R runs on Connect, and the visitor is not signed in |
 | `{ backend: "connect" }` | R runs on Connect, and it exchanged the visitor's session token for a key, which it keeps |
@@ -153,7 +153,7 @@ Every backend gives the first nine, the four of them that change records where i
 
 ### A deployment's own service
 
-- The blockr.session package ships a description of the API as an OpenAPI 3.1 file in `inst/`, which a service is written against in any language, and from which the TypeScript types of the client of the storage API are generated, so that the two cannot drift.
+- The blockr.storage package ships a description of the API as an OpenAPI 3.1 file in `inst/`, which a service is written against in any language, and from which the TypeScript types of the client of the storage API are generated, so that the two cannot drift.
 - Its vignette documents the API, the operations, the failures and the capabilities, and how a service learns who the user is from the sign-in that it shares with the app, on Connect from the header that Connect passes an API, in place of today's on a backend of one's own ([vignettes/custom-storage-backend.qmd](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/vignettes/custom-storage-backend.qmd)).
 - The tests of the client of the storage API run against the description's examples, and so do the tests of R, which answers the same operations on Connect and on a pins folder (below).
 - Where the service runs on another host of the app's site, it answers the browser's CORS preflight for the app's server and allows credentials, which the vignette shows ([CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)), while an API on the server that serves the app on Connect shares the app's origin and needs no CORS.
@@ -162,7 +162,7 @@ Every backend gives the first nine, the four of them that change records where i
 ### Serving the API from R
 
 - R serves the storage API itself on pins, through today's methods of the rack generics for pins boards: on Connect, on a board with the visitor's key ([The Connect backend](Rewrite-1.6.2)), or on a pins folder, the folder backend (below).
-- Each operation is one of the plugin's requests, named after the operation, which the plugin's method of `plugin_requests()` gives beside `storage_backend` ([Plugins](Rewrite-1.1.12#a-plugins-requests)), so that R needs no URL of its own for the API (notes).
+- Each operation is one of the plugin's requests, named after the operation, which the plugin's method of `plugin_requests()` gives beside `backend` ([Plugins](Rewrite-1.1.12#a-plugins-requests)), so that R needs no URL of its own for the API (notes).
   Its args are the operation's, but for `board`, which goes in the request's body, and its reply is the JSON that a service replies with, `{ error }` included, which the client of the storage API reads as it reads a service's (above).
   The reply of `read_version` goes in the reply's body, through `new_reply_body()`, since it holds a board.
   So no message on the websocket carries a board, as a message holds at most 4 MiB by default, while the transport carries a body over HTTP (notes).
@@ -173,9 +173,9 @@ Every backend gives the first nine, the four of them that change records where i
 
 ### The folder backend
 
-- Where `session_backend` is `"pins"`, R serves the storage API on the pins folder that the blockr option `session_folder` names, as `session_mgmt_backend = pins::board_folder()` does today, wherever R runs, Connect included, or else, where R runs off Connect, on `pins::board_local()`, as today's `user_pins_board()` falls back to a local board.
+- Where `storage_backend` is `"pins"`, R serves the storage API on the pins folder that the blockr option `storage_folder` names, as `session_mgmt_backend = pins::board_folder()` does today, wherever R runs, Connect included, or else, where R runs off Connect, on `pins::board_local()`, as today's `user_pins_board()` falls back to a local board.
 - Every visitor of an app shares that one folder, as today's local board is shared, so that it suits demos, examples and an easy setup, while a deployment for many visitors uses Connect or a service of its own.
-  On Connect, `session_folder` gives the visitors of an app one store that they all share, as the board on the publisher's account that today's README offers does, where the folder lies on a disk that every R process of the app reaches (notes).
+  On Connect, `storage_folder` gives the visitors of an app one store that they all share, as the board on the publisher's account that today's README offers does, where the folder lies on a disk that every R process of the app reaches (notes).
 - Nobody signs in to it, so its `user` gives the user under whom R runs, from `Sys.info()`, who owns every record in it, each `writable`, while its capabilities give `saving` and `versioning` alone.
 
 ## Open questions
@@ -217,9 +217,9 @@ The first item of the [Work list](Rewrite-1.6#work) changes this, in blockr.core
 
 On `js-state`, at `cc9d457`, R answers every request from one queue, one at a time, in the order they came, evaluations included, and runs each from `later::later()`, outside the session's reactive domain ([R/evaluator-class.R#L481-L506](https://github.com/BristolMyersSquibb/blockr.core/blob/cc9d457bf6cd736fe551f6061d768c35b5aa5e83/R/evaluator-class.R#L481-L506)).
 So a request finds no Shiny session through `shiny::getDefaultReactiveDomain()`, with which it could give the API in R a URL of its own through Shiny's `session$registerDataObj()`.
-Handing requests a way to register one would take a reserved argument in core that session management alone would use, while the plugin's requests reach R already.
+Handing requests a way to register one would take a reserved argument in core that blockr.storage alone would use, while the plugin's requests reach R already.
 A message on the websocket holds at most the blockr option `max_message_size`, 4 MiB by default, while the transport posts a request's body over HTTP and serves a large body of a reply from a URL ([R/shiny-transport.R#L23-L34](https://github.com/BristolMyersSquibb/blockr.core/blob/cc9d457bf6cd736fe551f6061d768c35b5aa5e83/R/shiny-transport.R#L23-L34), [R/shiny-transport.R#L387-L399](https://github.com/BristolMyersSquibb/blockr.core/blob/cc9d457bf6cd736fe551f6061d768c35b5aa5e83/R/shiny-transport.R#L387-L399)).
-Connect runs a process of its own for each session of an app where *Max connections per process* is 1 ([State in JS](Rewrite-1#proposal)), so the folder that `session_folder` names on Connect lies on a disk that every process of the app reaches and that outlives a deploy, which is the administrator's to give.
+Connect runs a process of its own for each session of an app where *Max connections per process* is 1 ([State in JS](Rewrite-1#proposal)), so the folder that `storage_folder` names on Connect lies on a disk that every process of the app reaches and that outlives a deploy, which is the administrator's to give.
 Shiny refuses any HTTP request larger than `shiny.maxRequestSize`, 5 MiB by default, with status 413, so a board larger than that saves through R, on Connect or on a pins folder, only where the app raises that option.
 Leaving Shiny brings a server of our own ([Roadmap](Roadmap#a-server-of-our-own)), which can host or route the storage API itself, so that R may then serve it over HTTP, as a service does.
 
