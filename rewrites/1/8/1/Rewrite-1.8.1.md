@@ -60,7 +60,7 @@ A review of the blocks one link away would drop What must hold 2 of [The assista
 That condition has the edit tool return only once every block downstream of the change is current.
 
 Four decisions on the message of the app's are ones to look into, since that message is new input at every call ([The system prompt](Rewrite-1.4.5#what-a-call-sends-and-in-which-order)).
-It comes after the conversation's last message, behind the mark of Anthropic's cache, so no call reads it from the cache.
+It comes after the conversation's last message, behind the last cache breakpoint, so no call reads it from the cache.
 Its Board section holds the board within one cap, `assistant_board_section_max_chars`, 3000 characters by default, the blocks that a call most likely needs first, while the app's plugins, the board options and the fixed text of the message go in the system prompt, which the cache serves ([The sections](Rewrite-1.4.5#the-sections)).
 On a board of 100 blocks, the message then holds at most 3,500 characters, about 875 tokens at four characters a token, where cutting each part of the section on its own held 6,561 characters and none of the blocks that failed ([The system prompt](Rewrite-1.4.5#what-must-hold)).
 The tools and the system prompt before it take some 5,000 tokens, which the cache serves at a tenth of the price of new input (notes).
