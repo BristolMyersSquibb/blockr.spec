@@ -44,7 +44,7 @@ An upload stores a file only once `blockr_deser()` reads it, and skips any other
 - A deployment that keeps records saved today runs `convert_file()` over them in R, and the migration notes say how.
   It writes each JSON board back as a new version of its record, so that the record keeps its key and its title, and the links made today open it (Links made today).
   The versions that today's stack saved stay as they were, and the store refuses each of them, whether or not their record was converted.
-- R reads the pins of records saved today through pins, as it reads its own, on Connect ([The Connect backend](Rewrite-1.6.2#records-as-pins)) as on today's local board ([The storage API](Rewrite-1.6.1#the-folder-backend)).
+- R reads the pins of records saved today as it reads its own: on Connect, where it reads their files itself ([The Connect backend](Rewrite-1.6.2#records-as-pins)), as on today's local board, through pins ([The storage API](Rewrite-1.6.1#the-folder-backend)).
   So the plugin lists every record saved today, and opens each that was converted.
   A deployment that saved its records today through a backend of its own may serve them through a service of its own, and converts those that it keeps in the same way.
 - A converted record opens under the name that its board held when it was saved, since the conversion takes the board's name from today's `board_name` board option ([Defining a board in R](Rewrite-1.1.3#the-script)).
