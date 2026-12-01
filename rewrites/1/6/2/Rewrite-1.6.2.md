@@ -1,7 +1,7 @@
 # The Connect backend: the visitor's key, pins and sharing
 Status: settled on 2026-12-01. Design for [Record storage as a plugin](Rewrite-1.6).
 
-One of the design pages of blockr.storage ([Record storage as a plugin](Rewrite-1.6)): how R serves the storage API on Connect, with the key that it exchanges for the visitor's session token, what the visitor's role on Connect allows, the calls to Connect's API behind each operation, the pins that hold records, which R writes and reads itself, those that today's blockr.session saved included, the Connect tag, sharing and the search of users and groups, the fixtures that its tests run against, and what building it checks on a Connect server.
+One of the design pages of blockr.storage ([Record storage as a plugin](Rewrite-1.6)): how R serves the storage API on Connect, with the key that it exchanges for the visitor's session token, what the visitor's role on Connect allows, the calls to Connect's API behind each operation, the pins that hold records, which R writes and reads itself under a pin tag of their own, the Connect tag, sharing and the search of users and groups, the fixtures that its tests run against, and what building it checks on a Connect server.
 It shapes the Work items of [Record storage as a plugin](Rewrite-1.6#work) that pass a plugin's request function the headers of the HTTP request that opened the session, exchange the visitor's session token for a key, and serve the storage API from R on Connect.
 The operations are [The storage API](Rewrite-1.6.1)'s, and so is how R answers them as the plugin's requests ([The storage API](Rewrite-1.6.1#serving-the-api-from-r)), while the dialog in which a user shares a record is [The controls and dialogs](Rewrite-1.6.3#the-dialogs)'s.
 
@@ -108,7 +108,7 @@ The replies are those of [The storage API](Rewrite-1.6.1#the-once-per-page-reque
   A read through `pins::pin_meta()` and `pins::pin_download()` makes at least six calls, and R makes three.
   A record that the URL names opens as the page starts, so these calls hold up the first paint.
 - The bundle that `add_version` uploads holds the files of pins' own bundle, but for the scripts and styles of pins' preview.
-  Those files are the board's text as the file `<key>.json`, a `data.txt` with pins' metadata, which gives the key as the pin's title and the pin tag `blockr-session`, an `index.html` that names the record and links its file, and a `manifest.json` for static content of the category `pin` (notes).
+  Those files are the board's text as the file `<key>.json`, a `data.txt` with pins' metadata, which gives the key as the pin's title and the pin tag `blockr-board`, an `index.html` that names the record and links its file, and a `manifest.json` for static content of the category `pin` (notes).
   So `pins::pin_download()` reads every record that the plugin saves (condition 4), and each version is some 20 KB smaller, gzipped, than pins would make it (notes).
 - R builds the bundle from the board's text that the client sends, which R stores without reading it, as it does on every backend ([The storage API](Rewrite-1.6.1#serving-the-api-from-r)).
   A bundle that the client built would save R no call to Connect, since only R holds the key.
@@ -117,7 +117,8 @@ The replies are those of [The storage API](Rewrite-1.6.1#the-once-per-page-reque
 - Connect's failures map to those of the storage API, whether R calls Connect's API or reads a version's files: a 404 to `not_found`, a 403 to `forbidden`, a 401 to `unauthorized`, a 409 with Connect's code 26, a name that the owner holds already, to `key_taken`, and a 400 with Connect's code 5, a name that Connect does not take, to `invalid_key` ([Connect's API](https://docs.posit.co/connect/api/), [The storage API](Rewrite-1.6.1#failures)).
   Any other failure replies `failed`, with the message of Connect's reply.
 - Without the Connect tag, the listing holds every pin that the visitor sees, as today's does, and a pin that holds no record shows only as it fails to open, since only its metadata tells, which the listing does not read.
-- A pin without the pin tag `blockr-session` holds no record, so `read_version` replies `not_found`, as today's refuses to open it (notes).
+- A pin without the pin tag `blockr-board` holds no record, so `read_version` replies `not_found`, as today's refuses a pin without its own tag (notes).
+  Today's records carry today's tag, `blockr-session`, so they are no records to the new stack until a deployment converts them ([Records, links and app scripts across the switch](Rewrite-1.6.5#records-and-files-saved-today)).
 - The Connect tag, which the blockr option `storage_tag` names, as today's `session_connect_tag` does, filters the listing on Connect's side, and `create_record` applies it to the record's content item with `POST /v1/content/{guid}/tags`, resolving its id from `GET /v1/tags` (notes).
   The content item keeps the tag through every later version, so no other save applies it, where today's applies it at each save.
   R reads that blockr option itself.
@@ -137,7 +138,7 @@ The replies are those of [The storage API](Rewrite-1.6.1#the-once-per-page-reque
 ### Tests
 
 - The Connect backend's tests run in R against fixtures that a run of the tests against a Connect server records, as today's tests record theirs where `connect_test_recording` is set, with today's helper `connect_fixture()` ([R/tests.R#L73-L132](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/tests.R#L73-L132)).
-- The run records the calls that today's backend does not make the same way, such as `GET /v1/roles`, `GET /v1/groups` and the reads of a version's files, and a record that today's blockr.session saved on Connect, so that the tests list today's pins as Connect serves them.
+- The run records the calls that today's backend does not make the same way, such as `GET /v1/roles`, `GET /v1/groups` and the reads of a version's files.
 
 ### What building it checks
 

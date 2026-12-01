@@ -69,9 +69,9 @@ The code of blockr.bms is not in blockr.sandbox's repo, so it was not checked.
 | An item's `shrink` | Dropped as a setting, since the storage plugin's controls give way first, as the `preserve_board` plugin's piece does today |
 | An item whose output renders nothing takes no room | Carried over for every navbar item |
 | An item's `server`, which runs once per session | Dropped, since nothing on the bar runs in R, while a module that needs R calls the requests of a plugin class of its package (Proposal) |
-| The avatar of blockr.session | A status among the controls of blockr.storage's storage plugin, with the visitor's initials, which the plugin gives only for a visitor who is signed in, and which `avatar_navbar_item()` places after the options button where a script appends that item, as today ([Record storage as a plugin](Rewrite-1.6)) |
+| The avatar of blockr.session | A status among the controls of blockr.storage's storage plugin, with the visitor's initials, which the plugin gives only for a visitor who is signed in, and which `navbar_storage("avatar")` places after the options button where a script appends that item, as `avatar_navbar_item()` places the avatar today ([Record storage as a plugin](Rewrite-1.6)) |
 | The help menu of blockr.bms | A menu of links among the script's navbar items, which blockr.bms can give, with its links from the blockr options `docs_url` and `issues_url` |
-| The functions `navbar_item()`, `default_navbar_items()`, `blockr_app_navbar()`, `custom_navbar()` and `plugin_navbar_item()`, the `navbar_items` collection and the `navbar` of `serve()` | The collection, `navbar_item()` with a module in place of `ui` and `server`, `custom_navbar()`, which gains `drop`, and the `navbar` of `serve()`, which `serve()` hands the dock, while `default_navbar()` takes the place of `default_navbar_items()`, and `blockr_app_navbar()` and `plugin_navbar_item()` go (Proposal) |
+| The functions `navbar_item()`, `default_navbar_items()`, `blockr_app_navbar()`, `custom_navbar()` and `plugin_navbar_item()`, the `navbar_items` collection and the `navbar` of `serve()` | The collection, `navbar_item()` with a module in place of `ui` and `server`, and the `navbar` of `serve()`, which `serve()` hands the dock, while `default_navbar()` takes the place of `default_navbar_items()`, and `blockr_app_navbar()`, `custom_navbar()` and `plugin_navbar_item()` go (Proposal) |
 
 ## Proposal
 
@@ -103,21 +103,22 @@ navbar_item(id, module)           # a module that a package offers, by its id, w
 
 The dock draws links and menus with its own components, as it draws its own parts, so that they look like the rest of the bar.
 The `storage` item draws every control of the storage plugin that no `navbar_storage()` item places elsewhere.
-Items combine with `c()`, `[` reorders or drops them by id and `[[` extracts one, as today, and `custom_navbar(items, drop)` gives `default_navbar()` without the items whose ids `drop` names, with `items` appended, dropping each default item that shares an id with one of them too, as today's does with `items` ([R/dock-navbar.R#L298-L308](https://github.com/BristolMyersSquibb/blockr.dock/blob/655e323c990649818627ff0ba216717396e00d5c/R/dock-navbar.R#L298-L308)).
-So a script for a Connect deployment with a help menu, whose storage plugin names the record, passes:
+Items combine with `c()`, `[` picks, reorders or drops them by id and `[[` extracts one, as today.
+So a script lists the items that it wants, taking the dock's own parts from `default_navbar()` by id, or appends its own items to `default_navbar()` with `c()`.
+A script for a Connect deployment with a help menu and the avatar apart passes:
 
 ```r
 serve(
   new_dock_board(...),
-  navbar = custom_navbar(
-    c(
-      navbar_menu("help", "Help", navbar_link("issues", "Report an issue", "https://github.com/BristolMyersSquibb/blockr/issues/new")),
-      avatar_navbar_item()        # navbar_storage("avatar"), from blockr.storage
-    ),
-    drop = "name"                 # the workflows menu names the record
+  navbar = c(
+    default_navbar(),
+    navbar_menu("help", "Help", navbar_link("issues", "Report an issue", "https://github.com/BristolMyersSquibb/blockr/issues/new")),
+    navbar_storage("avatar")      # blockr.storage's avatar, apart from its other controls
   )
 )
 ```
+
+A script that keeps only some of the dock's own parts lists them, as `navbar = default_navbar()[c("logo", "storage", "spacer", "views", "options")]`.
 
 The dock's `frontend_args()` refuses an item that the dock cannot draw as the app starts, naming it: one whose id another item shares, a part or a kind that the dock does not know, or a module that no available package offers (condition 8).
 A navbar item with nothing to show draws nothing and takes no room, as the read-only pill does without the board lock, `storage` in an app without a storage plugin, and `navbar_storage("avatar")` for a visitor who is not signed in (condition 6).
@@ -157,7 +158,7 @@ The dock draws the controls the same way under every lock, since the storage plu
 So core's storage plugin shows two buttons, Save and Open, where Import and Export are today.
 Save saves a download and Open opens an upload, as Export and Import do, and Save stays on a locked board, as Export does today ([R/board-plugins.R#L10-L15](https://github.com/BristolMyersSquibb/blockr.dock/blob/655e323c990649818627ff0ba216717396e00d5c/R/board-plugins.R#L10-L15)).
 The storage plugin of blockr.storage shows its menu named after the record's key, its save status and its Save menu in the same place, as [Record storage as a plugin](Rewrite-1.6) has them.
-For a visitor who is signed in, it gives a status with the visitor's initials, which `avatar_navbar_item()` places after the options button, where today's avatar sits, and which shows among its other controls where an app's `navbar` places it nowhere apart.
+For a visitor who is signed in, it gives a status with the visitor's initials, under the id `avatar`, which `navbar_storage("avatar")` places after the options button, where today's avatar sits, and which shows among its other controls where an app's `navbar` places it nowhere apart.
 What a storage plugin draws in a dialog of its own, such as blockr.storage's sharing settings, the dock does not place.
 
 ### A narrow bar
@@ -184,9 +185,9 @@ The board's name follows the logo in the default bar, as core's basic frontend s
 A click on it turns it into a field, which runs core's command `blockr.core-rename_board` with the name the user gives, as that toolbar's Rename does ([Board updates](Rewrite-1.1.2#commands)).
 Under the board lock it shows the name alone, as core's basic frontend leaves out Rename under that lock ([Locked boards and the properties of blocks](Rewrite-1.1.11#three-locks)).
 The board's name takes the place of the `board_name` board option, so the options sidebar holds no field for it any more ([Defining a board in R](Rewrite-1.1.3#the-script)).
-Whether the name matters depends on the storage plugin, since none keys its records on the name, which a rename changes at any time ([Plugins](Rewrite-1.1.12#storage)).
-With core's storage plugin, it is the one name that a board has on the bar, while blockr.storage's storage plugin names a record by its key, which its workflows menu shows ([Record storage as a plugin](Rewrite-1.6)).
-So the name is a navbar item that an app keeps or leaves out, and an app with blockr.storage's storage plugin passes `drop = "name"` to `custom_navbar()`, so that its bar shows one name, the record's key.
+No storage plugin keys its records on the board's name, which a rename changes at any time ([Plugins](Rewrite-1.1.12#storage)).
+With core's storage plugin, the name is the one name that a board has on the bar, while blockr.storage's storage plugin names a record by its key, which its workflows menu shows ([Record storage as a plugin](Rewrite-1.6)).
+The bar shows the name beside that menu, as the toolbar of core's basic frontend does, since the name and the key are different things: the user renames the board at any time, while the key stays fixed ([The controls and dialogs](Rewrite-1.6.3#the-controls)).
 
 Undo and Redo are two quiet icon buttons, right after the storage plugin's controls in the default bar, which run `core.store.undo()` and `core.store.redo()`, as the toolbar of core's basic frontend does ([Drawing the board](Rewrite-1.1.8#cores-basic-frontend)).
 Each is greyed out while `canUndo()` or `canRedo()` of the store says there is nothing to take back, and its tooltip names its shortcut ([Board updates](Rewrite-1.1.2#undo)).
@@ -211,14 +212,17 @@ The sidebar mounts the UI of each board option with `mountOption()` ([Client-dra
 
 ### App scripts from today
 
-Of the navbar's functions in blockr.dock, `navbar_item()` stays, with a module in place of its `ui` and `server` and without `fill` and `shrink`, and so do `is_navbar_item()`, the `navbar_items` collection with `is_navbar_items()` and its methods for `c()`, `[`, `[[` and `names()`, and `custom_navbar()`, which returns the items rather than a function of the board and its plugins, and which takes in `drop` the ids of default items to leave out.
+Of the navbar's functions in blockr.dock, `navbar_item()` stays, with a module in place of its `ui` and `server` and without `fill` and `shrink`, and so do `is_navbar_item()` and the `navbar_items` collection with `is_navbar_items()` and its methods for `c()`, `[`, `[[` and `names()`.
 The function `default_navbar()` takes the place of `default_navbar_items()`, which took the board and its plugins, since the default depends on neither, while `blockr_app_navbar()` and `plugin_navbar_item()` go, since no board class picks the bar and no plugin's `ui` goes on it.
+The function `custom_navbar()` goes too, since `navbar` takes the items themselves, which `c()` and `[` build from `default_navbar()` ([What the bar holds](#what-the-bar-holds)).
 The `serve()` generic hands its `navbar` to the dock ([Defining a board in R](Rewrite-1.1.3#the-serve-generic)), which takes the items themselves, since nothing in R draws UI any more ([Drawing the board](Rewrite-1.1.8#what-goes-from-r)).
-The function `avatar_navbar_item()` stays, in blockr.storage as blockr.session is renamed, and returns `navbar_storage("avatar")`.
+The function `avatar_navbar_item()` of blockr.session goes, and a script appends `navbar_storage("avatar")` in its place, so that blockr.storage needs nothing of blockr.dock ([The controls and dialogs](Rewrite-1.6.3#the-avatar)).
 
 The migration notes of blockr.dock and blockr.storage list what a script changes ([Saved boards and app scripts across the switch](Rewrite-1.2.2#app-scripts)):
 
-- A script that passes `navbar = custom_navbar(avatar_navbar_item())` keeps it, adding `drop = "name"` so that the bar shows the record's key alone, while one that leaves `navbar` out shows the avatar among the other controls of blockr.storage's storage plugin, beside the board's name.
+- A script that passes `custom_navbar(items)` passes `c(default_navbar(), items)` instead.
+  Where one of `items` has the id of a default item, which `custom_navbar()` let it replace, the script picks the default items that it keeps with `[` and appends its own.
+- A script that appends blockr.session's avatar with `custom_navbar(avatar_navbar_item())` passes `c(default_navbar(), navbar_storage("avatar"))`, while one that leaves `navbar` out shows the avatar among the other controls of blockr.storage's storage plugin.
 - A script that passes items of its own gives each a link or a menu where the item showed links, and otherwise a module that a package offers, in place of its `ui` and `server`.
   Where the item needs R, that package gives a plugin class whose requests the module calls, since an app script defines no plugin class ([Plugins](Rewrite-1.1.12#a-plugin)).
 - A script that passes a function of its own as `navbar` passes the items that the function returns, since `navbar` takes items, with `default_navbar()` in place of `default_navbar_items(board, plugins)`.
@@ -231,7 +235,7 @@ A test registers a storage plugin class whose controls hold every kind, a menu i
 It checks how the dock draws each kind, that a `navbar_storage()` item places its control apart while `storage` draws the rest, that it draws them again as `subscribe()` calls back, that it binds each `shortcut`, that a `run()` that rejects is logged, and that the controls give way first on a narrow bar.
 It checks too that the dock draws links and menus, mounts a module and takes it down through its signal, and leaves a warning in the place of a module that fails to load, declares another major or throws, while the rest of the bar works.
 It also checks that a click on the board's name renames the board but not under the board lock, that Undo and Redo follow the store's history and run on their shortcuts but not in a text field, and what each of the dock's own parts shows under each lock and without a storage plugin.
-The R tests check that `serve()` hands `navbar` to the dock's `frontend_args()`, which gives `default_navbar()` where a script passes none, that `custom_navbar()` drops what `drop` names, and that the method refuses an item that the dock cannot draw, naming it, a module that no available package offers among them.
+The R tests check that `serve()` hands `navbar` to the dock's `frontend_args()`, which gives `default_navbar()` where a script passes none, that `c()` appends items to `default_navbar()` and `[` picks its parts by id, and that the method refuses an item that the dock cannot draw, naming it, a module that no available package offers among them.
 
 ## Open questions
 
@@ -241,7 +245,7 @@ None.
 
 Today's code, at `655e323`: the items and the collection are in `R/dock-navbar.R`, tested in `tests/testthat/test-dock-navbar.R` and `tests/testthat/test-board-ui.R`.
 The bar's styles are the navbar section of `inst/assets/css/blockr-dock.css` ([#L525-L647](https://github.com/BristolMyersSquibb/blockr.dock/blob/655e323c990649818627ff0ba216717396e00d5c/inst/assets/css/blockr-dock.css#L525-L647)), with the tab line's ([#L940-L1022](https://github.com/BristolMyersSquibb/blockr.dock/blob/655e323c990649818627ff0ba216717396e00d5c/inst/assets/css/blockr-dock.css#L940-L1022)) and the logo's ([#L1213-L1297](https://github.com/BristolMyersSquibb/blockr.dock/blob/655e323c990649818627ff0ba216717396e00d5c/inst/assets/css/blockr-dock.css#L1213-L1297)).
-The busy logo's script is `inst/assets/js/navbar-logo.js`, the views menu is `view_nav_ui()` and `view_tabs_ui()` in `R/dock-view.R`, Import and Export are `ser_deser_ui()` in `R/plugin-serdes.R`, and the example `inst/examples/navbar/app.R` shows `custom_navbar()`, as it goes on doing with items of the new kinds.
+The busy logo's script is `inst/assets/js/navbar-logo.js`, the views menu is `view_nav_ui()` and `view_tabs_ui()` in `R/dock-view.R`, Import and Export are `ser_deser_ui()` in `R/plugin-serdes.R`, and the example `inst/examples/navbar/app.R` shows `custom_navbar()`, where it goes on to show items of the new kinds appended to `default_navbar()` with `c()`.
 
 Today's CSS takes an empty item out of flow rather than hiding it, since Shiny suspends an output that has no box and then never renders what would show the item ([inst/assets/css/blockr-dock.css#L557-L567](https://github.com/BristolMyersSquibb/blockr.dock/blob/655e323c990649818627ff0ba216717396e00d5c/inst/assets/css/blockr-dock.css#L557-L567)).
 No Shiny output is left on the bar, so a part with nothing to show renders nothing, and no rule is needed for an empty box.

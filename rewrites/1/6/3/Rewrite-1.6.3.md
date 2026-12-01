@@ -72,8 +72,9 @@ For a record that the user owns, saved five minutes ago, with two drafts waiting
 - Save and "Save as new workflow…" carry the shortcuts Mod+S and Mod+Shift+S, which every frontend binds ([Plugins](Rewrite-1.1.12#storage)).
 - The controls call a record a workflow, as today's do, and the DAG's panel is named "Workflow", as today's extension is ([Client-drawn DAG](Rewrite-1.3#proposal)), since both name the user's board ([Glossary](Glossary)).
 - The workflows menu names the record by its key rather than by the board's name, which no storage plugin keys a record on.
-  So an app script with this plugin passes `drop = "name"` to the dock's `custom_navbar()`, which leaves the board's name off the dock's bar, so that the bar shows one name ([The dock's navbar](Rewrite-1.2.5#the-docks-own-parts)).
-  Core's basic frontend heads its toolbar with the board's name and draws the workflows menu at the toolbar's end, so that it shows both, since the board's name and the record's key name different things ([Drawing the board](Rewrite-1.1.8#cores-basic-frontend)).
+  The dock's bar shows the board's name right before the plugin's controls ([The dock's navbar](Rewrite-1.2.5#the-docks-own-parts)).
+  Core's basic frontend heads its toolbar with the board's name and draws the workflows menu at the toolbar's end ([Drawing the board](Rewrite-1.1.8#cores-basic-frontend)).
+  So both show the name and the key, since they name different things: the user renames the board at any time, while the key stays fixed.
 - A row of the workflows menu opens its record in place, since a control has no second action, while the dialog behind "All workflows…" keeps the link that opens a record in a new tab.
 - The search over records lives in that dialog alone, as today's second search does, since core's three kinds of control hold no text field, and a menu holds a fixed set of rows, so the workflows menu loads no more rows as it scrolls ([Plugins](Rewrite-1.1.12#storage)).
 - Under the load lock, which fixes the app to its opening board, the controls and the dialogs leave out what opens a board ([Locked boards and the properties of blocks](Rewrite-1.1.11#three-locks)).
@@ -83,11 +84,12 @@ For a record that the user owns, saved five minutes ago, with two drafts waiting
 
 ### The avatar
 
-- For a user who is signed in, on Connect or to a service, a status with the user's initials follows those controls, in place of today's avatar, a navbar item of its own ([R/avatar.R#L23-L53](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/avatar.R#L23-L53)), while `avatar_navbar_item()` returns the navbar item that places that status apart.
+- For a user who is signed in, on Connect or to a service, a status with the user's initials follows those controls, under the id `avatar`, in place of today's avatar, a navbar item of its own ([R/avatar.R#L23-L53](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/avatar.R#L23-L53)).
   Its tooltip is the user's name.
 - In the folder backend, where nobody signs in, the plugin gives no avatar, as [The dock's navbar](Rewrite-1.2.5#the-storage-plugins-controls) has it.
   Today's avatar draws nothing there either, since `session$user` is unset off Connect ([R/avatar.R#L42-L53](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/avatar.R#L42-L53)).
-- A dock app that appends that item to its `navbar`, as today's appends the avatar, keeps the status after the options button, where today's avatar sits ([The dock's navbar](Rewrite-1.2.5#what-the-bar-holds)).
+- A dock app that appends `navbar_storage("avatar")` to its `navbar`, as today's appends `avatar_navbar_item()`, shows the status after the options button, where today's avatar sits ([The dock's navbar](Rewrite-1.2.5#what-the-bar-holds)).
+  The package blockr.storage exports no function that makes that item, so that it needs nothing of blockr.dock.
 - The plugin makes the initials from the `name` that the backend's `user` gives ([The storage API](Rewrite-1.6.1#who-the-user-is)), by the rule of today's `get_initials()`: the first letters of the name's first two words, or else its first two letters ([R/avatar.R#L55-L68](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/avatar.R#L55-L68)).
 
 ### The dialogs
@@ -103,7 +105,7 @@ For a record that the user owns, saved five minutes ago, with two drafts waiting
   A selection with select-all, which takes every record that the search leaves, downloads the records that it holds and deletes those of them that the user owns, and Upload adds records from files.
 - Delete asks first, in a dialog of blockr.ui's that names the record, the version or how many records the selection holds, since a deleted record or version does not come back, where today's asks through the browser's `confirm()`.
   Deleting the open record leaves its board on the page, which then no record holds, and the plugin drops the record from the URL, so that the next save asks for a key (condition 4).
-- Download gives the text that a version stores: a JSON board, or today's serialization for a version that today's stack saved, which the store refuses ([Records, links and app scripts across the switch](Rewrite-1.6.5#records-and-files-saved-today)).
+- Download gives the JSON board that a version stores.
   It names a record's file after its key, as `sales-review.json`, and a version's after the key and the version, as `sales-review_v<version>.json`, as today's names a version's file ([R/server.R#L591-L701](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/server.R#L591-L701)).
   It gives several as a zip file, which the browser builds itself.
 - Upload takes one or several files, and stores each as a record under the file's name without `.json`.
@@ -141,7 +143,7 @@ For a record that the user owns, saved five minutes ago, with two drafts waiting
 - A record that the user opens later, from a menu or a dialog, opens through `core.store.open()`, with no reload.
   A record that does not open leaves the open board as it was.
   Where the backend fails, the plugin tells the user why, with an error of the code `board_open_failed`.
-  Where the store refuses the board, as it refuses one that today's stack saved until blockr.convert's `convert_file()` has converted it ([Records, links and app scripts across the switch](Rewrite-1.6.5#records-and-files-saved-today)), core tells the user why, as it does for core's Open ([Plugins](Rewrite-1.1.12#storage)).
+  Where the store refuses the board, core tells the user why, as it does for core's Open ([Plugins](Rewrite-1.1.12#storage)).
 - Opening a record, or New (below), drops the board that was open, unsaved work included, as today's reload does, while a draft keeps that work ([Drafts in the browser](Rewrite-1.6.4#writing-a-draft)).
 - A page whose URL names no record opens the script's board as R sent it ([Defining a board in R](Rewrite-1.1.3#the-opening-board)), where today's loader clears its blocks, so a deployment that wants an empty start serves an empty board.
 - The plugin sets no board's name as a record opens, where today's sets it from the record's title, since the record holds the board with the name it was saved with.
@@ -176,7 +178,6 @@ For a record that the user owns, saved five minutes ago, with two drafts waiting
   One of them is the dock's `view`, which names the view that the dock shows as the page starts ([The dock's state](Rewrite-1.2.1#starting-on-a-board)).
 - The URL names `user` only where another user owns the record, and `version` only where the user picked a version, in the version history, a dialog or a link, until the next save drops it, as today's does ([R/utils.R#L158-L171](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/utils.R#L158-L171)).
 - New drops the record from the URL (above), and so does deleting the open record ([The dialogs](#the-dialogs)).
-- As the page starts, the plugin also updates a link made today, as [Records, links and app scripts across the switch](Rewrite-1.6.5#links-made-today) has it.
 
 ### Without a backend
 

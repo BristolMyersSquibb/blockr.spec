@@ -7,10 +7,12 @@ It builds on [The conversion and the migration notes](Rewrite-1.8.3), which sett
 
 ## What must hold
 
-1. The plugin converts nothing that today's stack saved, and refuses a record or a file of today's stack with core's error ([Record storage as a plugin](Rewrite-1.6#what-must-hold), condition 6).
-   A record that blockr.session stored today opens once blockr.convert's `convert_file()` has converted it.
-2. A link made today opens the record that it names, through `board_name` too, once that record has been converted ([Record storage as a plugin](Rewrite-1.6#what-must-hold), condition 3).
+1. The plugin converts nothing that today's stack saved: it refuses a file of today's stack with core's error, and a pin that today's blockr.session saved is no record to it ([Record storage as a plugin](Rewrite-1.6#what-must-hold), condition 6).
+   A record that blockr.session stored today opens once a deployment has converted it with blockr.convert's `convert_file()`, as the migration notes say.
+2. A link made today opens the record that its `id` names, once that record has been converted ([Record storage as a plugin](Rewrite-1.6#what-must-hold), condition 3).
 3. An app script that uses blockr.session today runs on the new stack once it makes the changes that the migration notes list.
+4. The code of blockr.storage reads none of today's blockr options, and no parameter of today's URLs but `id`, `user` and `version`.
+   What crosses the switch goes through blockr.convert and the migration notes ([State in JS](Rewrite-1#migration)).
 
 ## Today
 
@@ -37,15 +39,19 @@ An upload stores a file only once `blockr_deser()` reads it, and skips any other
 - The plugin converts nothing that today's stack saved.
   A deployment converts on purpose, in R, only the records that it keeps, so that whoever converts them sees the warning that names what each conversion left out ([The conversion and the migration notes](Rewrite-1.8.3#what-a-session-cannot-rebuild)).
   So R converts nothing as a record opens.
-- The board of a record that blockr.session stored today has no `format`, unlike every JSON board ([Serialization](Rewrite-1.1.4#files)).
-  So the store refuses it as the plugin opens it, with an error that names blockr.convert's `convert_file()`, and core tells the user why ([The conversion and the migration notes](Rewrite-1.8.3#who-converts), [The controls and dialogs](Rewrite-1.6.3#opening)).
+- Every pin that today's blockr.session saved, a record or a draft, carries the pin tag `blockr-session`.
+  The new stack writes and reads records under the pin tag `blockr-board` alone, on Connect and in a pins folder ([The Connect backend](Rewrite-1.6.2#records-as-pins), [The storage API](Rewrite-1.6.1#the-folder-backend)).
+  So no pin that today's stack saved is a record to the plugin, and reading one answers `not_found`, as for any pin that holds no record.
+- The folder backend leaves such pins out of its listing.
+  Connect's listing, which reads no pin's metadata, still holds them, as it holds every pin that the visitor sees unless the Connect tag filters it ([The Connect backend](Rewrite-1.6.2#records-as-pins)).
+  They stay there until a deployment converts them or deletes them.
+  A deployment that wants a list without them sets `storage_tag` to a Connect tag that today's records lack, since the Connect backend applies it to each record as it creates one.
 - An upload skips a file of today's stack, as it skips every file that `core.store.check()` refuses, and Open refuses one where the plugin has no backend ([The controls and dialogs](Rewrite-1.6.3#the-dialogs), [The controls and dialogs](Rewrite-1.6.3#without-a-backend)).
   So the plugin saves no board of today's stack to a backend.
 - A deployment that keeps records saved today runs `convert_file()` over them in R, and the migration notes say how.
-  It writes each JSON board back as a new version of its record, so that the record keeps its key and its title, and the links made today open it (Links made today).
-  The versions that today's stack saved stay as they were, and the store refuses each of them, whether or not their record was converted.
-- R reads the pins of records saved today as it reads its own: on Connect, where it reads their files itself ([The Connect backend](Rewrite-1.6.2#records-as-pins)), as on today's local board, through pins ([The storage API](Rewrite-1.6.1#the-folder-backend)).
-  So the plugin lists every record saved today, and opens each that was converted.
+  It writes each JSON board back as a new version of its record, under the pin tag `blockr-board`, so that the record keeps its key and its title, and the links made today open it (Links made today).
+  The versions that today's stack saved stay as they were, under today's tag, so reading one of them still answers `not_found`.
+  Where the deployment sets `storage_tag`, the migration notes also have it apply that Connect tag to each record that it converts, which today's stack created without it.
   A deployment that saved its records today through a backend of its own may serve them through a service of its own, and converts those that it keeps in the same way.
 - A converted record opens under the name that its board held when it was saved, since the conversion takes the board's name from today's `board_name` board option ([Defining a board in R](Rewrite-1.1.3#the-script)).
   Today's open names the board after the record's title instead, which Save sets to the record's key (Today).
@@ -53,28 +59,31 @@ An upload stores a file only once `blockr_deser()` reads it, and skips any other
 
 ### Today's drafts
 
-- The plugin hides no key from the listing, so today's drafts show in it as records, where today's `rack_records()` leaves them out (Today).
-  The new stack keeps its drafts in the browser ([Drafts in the browser](Rewrite-1.6.4)), so no record of its own serves as a draft, and the key chooser refuses no prefix ([The controls and dialogs](Rewrite-1.6.3#the-key)).
-- Today's drafts are not offered again, since each holds a board of today's stack, which the plugin does not convert.
-  Each opens with core's error, as every version that today's stack saved does (Records and files saved today), and its owner may delete it.
+- The new stack keeps its drafts in the browser ([Drafts in the browser](Rewrite-1.6.4)), so no record serves as a draft.
+  The plugin hides no key from the listing, where today's `rack_records()` hides the drafts (Today), and the key chooser refuses no prefix ([The controls and dialogs](Rewrite-1.6.3#the-key)).
+- Today's drafts are pins under today's tag, so they are no records to the plugin either (Records and files saved today), and are not offered again.
   Unsaved work that one holds is the user's to restore before the switch.
-- A deployment deletes them with pins in R, so that they leave its visitors' listings, and the migration notes say how.
+- A deployment may delete them with pins in R, as the migration notes say.
 
 ### Links made today
 
-- A URL names a record in `id`, `user` and `version`, as today, and the plugin reads `board_name` where `id` is missing, as today's stack does ([R/server.R#L1246](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/server.R#L1246)).
-  The record that such a link names opens once it has been converted (Records and files saved today).
+- A URL names a record in `id`, `user` and `version`, as today.
+  So a link made today opens the record that its `id` names, once that record has been converted (Records and files saved today).
 - A version names the same thing as today: a bundle's id on Connect, and a pin's version on a folder board.
-  So a link made today that names a version names one that today's stack saved, which the store refuses, since converting a record adds a version rather than changing one in place.
-- A link with `new` names no record.
-  So it opens what such a URL opens, the board that R sent, as today's New does in an app that passes no loader ([The controls and dialogs](Rewrite-1.6.3#new)).
-- A link with `recover` and a draft's key opens the record that its `id` names, if any, since drafts leave the URL ([Drafts in the browser](Rewrite-1.6.4#the-drafts-button-and-its-dialog)).
-- A link with a bare `recover` opens the page as if the link held no `recover`.
-  Today that link opens the list of drafts.
-  Now the plugin's drafts button shows whenever a draft waits, and one click on it opens the drafts, so the link needs no list of its own ([The controls and dialogs](Rewrite-1.6.3#the-controls)).
-- As the page starts, the plugin replaces `board_name` in the URL with `id`, and drops `new` and `recover`, keeping the URL's other parameters ([The controls and dialogs](Rewrite-1.6.3#the-url)).
+  So a link made today that names a version names one that today's stack saved, since converting a record adds a version rather than changing one in place.
+  Reading that version answers `not_found`.
+- The plugin reads no other parameter of today's URLs (condition 4).
+  It leaves each of them in the URL, as it keeps every parameter that it does not write ([The controls and dialogs](Rewrite-1.6.3#the-url)).
+- Today's stack reads `board_name` where `id` is missing (Today).
+  A link that names its record in `board_name` alone opens the board that R sent, as a URL that names no record does.
+- A link with `new` or `recover` opens what it opens without them: the record that its `id` names, or else the board that R sent.
+  A bare `recover` no longer opens the list of drafts.
+  The plugin's drafts button shows whenever a draft waits instead ([The controls and dialogs](Rewrite-1.6.3#the-controls)).
 
 ### App scripts
+
+A function or blockr option of today's that the new stack replaces goes, with no alias and no error of its own ([State in JS](Rewrite-1#migration)).
+So a script that still sets one of today's blockr options runs as though it did not set it, and the migration notes name the option that takes its place.
 
 What changes for an app script, each change argued on the page that it links:
 
@@ -91,19 +100,15 @@ What changes for an app script, each change argued on the page that it links:
   A script may set it to a board on the app's own Connect key, such as `pins::board_connect`, which today's README gives for one store that every visitor shares.
   Such a script drops it, and its deployment changes as Deployments says (below).
   A script that sets it to a backend of its own, of class `rack_backend`, names in `storage_backend` a service that speaks the storage API instead ([The storage API](Rewrite-1.6.1#a-deployments-own-service)).
-- As the app starts, blockr.storage refuses the blockr option `session_mgmt_backend`, whatever its value, and a value of `storage_backend` other than `"pins"` or a URL, such as a pins board or a function, with an error that names the migration notes ([The storage API](Rewrite-1.6.1#choosing-the-backend)).
-  Without that error, a script that the notes missed would save to the default backend without a word.
 - The function `user_pins_board()` goes, since R picks the pins board itself, a board on the visitor's key on Connect or a pins folder ([The storage API](Rewrite-1.6.1#serving-the-api-from-r)).
-- The function `avatar_navbar_item()` stays, and returns the navbar item that places the plugin's avatar status apart ([The controls and dialogs](Rewrite-1.6.3#the-avatar)).
-- A dock app passes `drop = "name"` to `custom_navbar()`, so that its bar shows the record's key alone rather than beside the board's name ([The dock's navbar](Rewrite-1.2.5#app-scripts-from-today)).
+- The function `avatar_navbar_item()` goes, since the avatar is one of the plugin's storage controls, with the id `avatar` ([The controls and dialogs](Rewrite-1.6.3#the-avatar)).
+  A dock app that appends it to its navbar appends blockr.dock's `navbar_storage("avatar")` instead, as in `c(default_navbar(), navbar_storage("avatar"))` ([The dock's navbar](Rewrite-1.2.5#app-scripts-from-today)).
 - The rack layer's exports go, since the storage API takes their place ([The storage API](Rewrite-1.6.1#the-operations)): `as_rack_id()`, `new_rack_id()`, `new_rack_record()`, and every function whose name starts with `rack_` but `rack_loader()` (above).
   A backend of a deployment's own that fills the rack generics becomes a service that speaks the storage API.
-- The blockr option `session_connect_tag` becomes `storage_tag`, which the Connect backend alone reads, and blockr.storage refuses the old name as the app starts ([The Connect backend](Rewrite-1.6.2#records-as-pins)).
+- The blockr option `session_connect_tag` becomes `storage_tag`, which the Connect backend alone reads ([The Connect backend](Rewrite-1.6.2#records-as-pins)).
 - The blockr options `session_autosave` and `session_draft_ttl` give way to `storage_drafts` and `storage_draft_ttl`, as the package's name moves from blockr.session to blockr.storage ([Drafts in the browser](Rewrite-1.6.4#writing-a-draft)).
   The plugin writes drafts in every app, 5 seconds after a change by default, where `session_autosave` left them off unless it gave an interval.
   So a script drops `session_autosave`, or sets `storage_drafts` to the seconds that it gave, and renames `session_draft_ttl` to `storage_draft_ttl`.
-  A script that still sets the old names runs all the same, since nothing reads them any more.
-  Unlike `session_mgmt_backend` and `session_connect_tag`, they raise no error as the app starts: ignoring those two would put records somewhere else, while ignoring these changes only when drafts are written and when they expire.
 
 ### Deployments
 
@@ -124,9 +129,8 @@ What changes for an app script, each change argued on the page that it links:
 - The migration notes of blockr.storage are a vignette that lists each change above that an app script or a deployment needs, written for an AI to apply ([The conversion and the migration notes](Rewrite-1.8.3#the-migration-notes)).
 - They are checked as [The conversion and the migration notes](Rewrite-1.8.3#testing) checks every package's notes.
   Among the examples that an AI changes there, with nothing but the notes of the packages that a script calls, are those that pass `manage_project()`, such as blockr.dplyr's `duckdb-lazy` ([inst/examples/duckdb-lazy.R#L155](https://github.com/BristolMyersSquibb/blockr.dplyr/blob/58f232f5baebfab329e54255feca3ef9341d97e1/inst/examples/duckdb-lazy.R#L155)).
-- The tests of the plugin open a record that today's blockr.session saved in a pins folder, through the folder backend, before and after converting it as the migration notes say.
-  Before the conversion, the store refuses the record.
-  After it, the record opens under its key and its title, while the store still refuses the version that today's stack saved.
+- The tests of blockr.convert convert a record that today's blockr.session saved in a pins folder, as the migration notes say, so that blockr.storage needs blockr.convert nowhere, its tests included ([The conversion and the migration notes](Rewrite-1.8.3#testing)).
+  They check that the version that the conversion adds keeps the record's key and title, carries the pin tag `blockr-board`, and holds a board that opens.
 
 ## Open questions
 
@@ -138,7 +142,5 @@ Today's content hash is `rlang::hash()` of the R list that a save writes ([R/rac
 
 Today's drafts take the key `blockr-draft-record-<hash>` for the draft of a record, and `blockr-draft-session-<epoch>-<hash>` for the draft of a board that no record holds, where the hash is the first eight characters of `rlang::hash()` of the record's key or of the session's own key ([R/rack.R#L393-L430](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/rack.R#L393-L430)).
 So nothing but the prefix tells a draft from a record, and only R can tell which record a draft belongs to.
-
-R calls the method of `plugin_requests()` for the plugin's class as `serve()` builds the app ([Plugins](Rewrite-1.1.12#plugin-classes)), so that method is where blockr.storage can refuse today's `session_mgmt_backend`, a value of `storage_backend` other than `"pins"` or a URL, and a setting that has no use.
 
 </details>
