@@ -41,10 +41,9 @@ The dialog fetches every record at once and searches and pages them in R, matchi
   The owner is a string that the backend gives, such as the account's name on Connect, or the user under whom R runs in the folder backend (below).
   The URL's `user` names the owner where the owner is not the user whom the backend's `user` gives, as today ([R/utils.R#L158-L171](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/utils.R#L158-L171)).
 - A record's key is fixed once the user picks it, as today, since a URL and every link to the record name it by its key, and since some backends cannot rename a key at all (notes).
-  Every backend takes a key of 3 to 64 letters, digits, hyphens and underscores, the rule that the key chooser follows ([The controls and dialogs](Rewrite-1.6.3#the-key)), so that a record moves between backends under its key.
-  The operation `create_record` refuses any other key with `invalid_key` (below).
-  The key chooser also refuses a key that starts with `blockr-draft-`, the prefix of today's drafts, which the plugin leaves out of its listing ([Records, links and app scripts across the switch](Rewrite-1.6.5#todays-drafts)).
-  That rule is the plugin's alone, so that no service has to know about today's drafts.
+- The storage API fixes no form for a key, as today's rack layer fixes none ([R/rack.R#L101-L109](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/rack.R#L101-L109)).
+  Each backend takes the keys that it can keep, and `create_record` refuses any other with `invalid_key`, whose message says which keys the backend takes (below).
+  So the key chooser checks no form, and shows that message where the backend refuses a key ([The controls and dialogs](Rewrite-1.6.3#the-key)).
 - The plugin keys a record on neither the board's name nor the board's id ([Plugins](Rewrite-1.1.12#storage)).
 - A version is named by a string that the backend gives, such as the version of a pin, and holds the JSON board that a save stored and the time of the save.
 - Whether a board changed is the plugin's to tell, and no backend's: the plugin keeps the board object of the version that it opened or saved last, with the text that `core.store.save()` writes for it, and Save adds no version where the store still holds that object, or where `core.store.save()` writes the same text again ([The controls and dialogs](Rewrite-1.6.3#saving)).
@@ -183,6 +182,9 @@ Every backend gives the first nine, the four of them that change records where i
 - Every visitor of an app shares that one folder, as today's local board is shared, so that it suits demos, examples and an easy setup, while a deployment for many visitors uses Connect or a service of its own.
   On Connect, `storage_folder` gives the visitors of an app one store that they all share, as the board on the publisher's account that today's README offers does, where the folder lies on a disk that every R process of the app reaches (notes).
 - Nobody signs in to it, so its `user` gives the user under whom R runs, from `Sys.info()`, who owns every record in it, each `writable`, while its capabilities give `saving` and `versioning` alone.
+- It takes every key that pins takes on a folder board, unless the key would lead pins to another folder than the record's.
+  So R refuses a key or a version that is empty, `.` or `..`, or holds a slash or a backslash, before it calls pins, with `invalid_key` from `create_record` and `not_found` from every other operation.
+  The pins package builds a folder's path from each, and deletes that folder without checking either, so `delete_record` on the key `..` would empty the folder that holds the board's folder (notes).
 
 ## Open questions
 
@@ -229,5 +231,9 @@ A message on the websocket holds at most the blockr option `max_message_size`, 4
 Connect runs a process of its own for each session of an app where *Max connections per process* is 1 ([State in JS](Rewrite-1#proposal)), so the folder that `storage_folder` names on Connect lies on a disk that every process of the app reaches and that outlives a deploy, which is the administrator's to give.
 Shiny refuses any HTTP request larger than `shiny.maxRequestSize`, 5 MiB by default, with status 413, so a board larger than that saves through R, on Connect or on a pins folder, only where the app raises that option.
 Leaving Shiny brings a server of our own ([Roadmap](Roadmap#a-server-of-our-own)), which can host or route the storage API itself, so that R may then serve it over HTTP, as a service does.
+
+On a folder board, the `pin_delete()` of pins checks only that the folder that a name gives exists, and `pin_version_delete()` checks nothing, before each deletes that folder ([R/board_folder.R#L65-L71](https://github.com/rstudio/pins-r/blob/335be1f83d889d3bd1ad9d149f3a06a1059ff4c9/R/board_folder.R#L65-L71), [#L129-L131](https://github.com/rstudio/pins-r/blob/335be1f83d889d3bd1ad9d149f3a06a1059ff4c9/R/board_folder.R#L129-L131)).
+With pins 1.4.2, `pin_delete()` on the name `..` deleted everything in the folder above the board's folder, the board's folder and a folder beside it included, and only then failed, since the path that it was given no longer led anywhere.
+Today's rack methods hand them the key and the version as they are ([R/pins.R#L402-L427](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/pins.R#L402-L427)), which came from R's own listing, while the browser now sends both.
 
 </details>

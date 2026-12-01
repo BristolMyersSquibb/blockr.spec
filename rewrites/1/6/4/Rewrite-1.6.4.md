@@ -113,7 +113,7 @@ None.
 <details><summary>Notes for implementers</summary>
 
 On Connect, each of today's draft writes uploads a pin bundle, which Connect deploys as it deploys any content ([R/draft.R#L116-L130](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/draft.R#L116-L130)).
-Should drafts in the browser prove too narrow, a backend can hold them again, as today's records at reserved keys do.
+Should drafts in the browser prove too narrow, a backend can hold them again, apart from its records.
 
 Connect serves every content item at a path of the server's one host, under its GUID or a vanity path ([Content settings](https://docs.posit.co/connect/user/content-settings/)), and its dashboard shows content in frames that only the same server may embed ([Embedding and cross-origin access](https://docs.posit.co/connect/admin/security/embedding-cors/)).
 So the browser keeps one storage for every content item on a server, since it keeps storage by a page's scheme, host and port, and another app on the same server can read the drafts that this one writes.

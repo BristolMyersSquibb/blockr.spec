@@ -1,17 +1,17 @@
 # The controls and dialogs: opening, saving, New and the URL
-Status: review. Design for [Record storage as a plugin](Rewrite-1.6).
+Status: settled on 2026-12-01. Design for [Record storage as a plugin](Rewrite-1.6).
 
-One of the design pages of blockr.storage ([Record storage as a plugin](Rewrite-1.6)): the storage controls that every frontend draws for the plugin, with their rows and states, the dialogs of the plugin's own, opening a record as the page starts and later, saving, the key chooser and the rule that a key follows, New, how the URL follows the open record, the controls where the plugin has no backend or may not save, the avatar and the plugin's notifications.
+One of the design pages of blockr.storage ([Record storage as a plugin](Rewrite-1.6)): the storage controls that every frontend draws for the plugin, with their rows and states, the dialogs of the plugin's own, opening a record as the page starts and later, saving, the key chooser and the key that it suggests, New, how the URL follows the open record, the controls where the plugin has no backend or may not save, the avatar and the plugin's notifications.
 It shapes the Work items of [Record storage as a plugin](Rewrite-1.6#work) that let a plugin open the board that R sent, rebuild today's session management as Record storage with its controls and its dialogs, offer Save, Open and New where the plugin has no backend, and open the record that a URL names.
 The operations behind the controls are [The storage API](Rewrite-1.6.1)'s, and the drafts button with its dialog is [Drafts in the browser](Rewrite-1.6.4)'s.
 
 ## What must hold
 
-1. Every control and dialog of today's piece of the navbar has its place among the storage controls or in a dialog of the plugin's own, but for what [Record storage as a plugin](Rewrite-1.6#today) drops with its reason, and every frontend draws the controls with its own components ([Plugins](Rewrite-1.1.12#storage)).
+1. Every control and dialog of today's piece of the navbar has its place among the plugin's storage controls or in a dialog of the plugin's own, but for what [Record storage as a plugin](Rewrite-1.6#today) drops with its reason.
+   The storage controls are as many buttons, menus and statuses as the plugin needs, and every frontend draws them with its own components ([Plugins](Rewrite-1.1.12#storage)).
 2. Opening a record, saving, "Save as new workflow…" and New reload no page ([Record storage as a plugin](Rewrite-1.6#what-must-hold), condition 1).
-3. The URL names the open record by its key, its owner and its version, in `id`, `user` and `version`, from the moment the record opens and after each save ([Record storage as a plugin](Rewrite-1.6#what-must-hold), condition 3).
+3. The URL names the open record by its key, its owner and its version, in the query parameters `id`, `user` and `version`, from the moment the record opens and after each save ([Record storage as a plugin](Rewrite-1.6#what-must-hold), condition 3).
 4. A board that no record holds asks for a key at its first save, and Save adds a version only to the record that the plugin opened ([Record storage as a plugin](Rewrite-1.6#what-must-hold), condition 4).
-5. A key that one backend takes, every backend takes, so that a record moves between backends under its key.
 
 ## Today
 
@@ -106,9 +106,9 @@ For a record that the user owns, saved five minutes ago, with two drafts waiting
 - Download gives the text that a version stores: a JSON board, or today's serialization for a version that today's stack saved, which the store refuses ([Records, links and app scripts across the switch](Rewrite-1.6.5#records-and-files-saved-today)).
   It names a record's file after its key, as `sales-review.json`, and a version's after the key and the version, as `sales-review_v<version>.json`, as today's names a version's file ([R/server.R#L591-L701](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/server.R#L591-L701)).
   It gives several as a zip file, which the browser builds itself.
-- Upload takes one or several files, and stores each as a record under the file's name without `.json` where that name follows the rule of a key (below), and otherwise under a key made from it, as the key chooser makes one from the board's name.
+- Upload takes one or several files, and stores each as a record under the file's name without `.json`.
   Where the user holds that key already, Upload adds `-copy`, then `-copy-2` and on, as "Save as new workflow…" does, so that an upload never adds a version to another record (condition 4).
-  So a record that a download carries to another backend keeps its key there (condition 5).
+  Where the backend refuses a file's key with `invalid_key`, Upload skips that file, with a notification that names the file and gives the backend's message ([The key](#the-key)).
   It stores a file once `core.store.check()` passes it, and skips any other, a file of today's stack among them, with a notification that names the file and why the check refused it ([Records, links and app scripts across the switch](Rewrite-1.6.5#records-and-files-saved-today)).
 - "Share…" opens the sharing settings ([The Connect backend](Rewrite-1.6.2#sharing)): the access, as Private, Restricted, Logged-in or Public, as today's settings set it, where Private is `acl` with no shares, and for Restricted the users and groups whom the record is shared with, collaborators included, each with Remove, and a search of users and groups that shares the record with the user or group picked.
   Each share shows "Can view" or "Can edit", which the owner switches, and which sets the share's `writable` through `share` ([The storage API](Rewrite-1.6.1#the-operations)).
@@ -118,22 +118,18 @@ For a record that the user owns, saved five minutes ago, with two drafts waiting
   The dialog leaves out what the backend's capabilities do not give: the access without `visibility`, the shares without `sharing`, the search's users without `user_discovery`, and its groups without `group_discovery` ([The storage API](Rewrite-1.6.1#the-operations)).
 - Save before the first save, Save on a record that the user may only open ([Saving](#saving)), and "Save as new workflow…" open the key chooser, as today's "Choose a workflow ID" does, with its field "Workflow ID".
   At the first save, the field suggests a key made from the board's name, such as `sales-review` for "Sales review", where today's suggests the board's id, so that the two names start out alike, and "Save as new workflow…" suggests the open record's key with `-copy`, then `-copy-2` and on, as today.
-  Where a key with its suffix would pass 64 characters, the chooser cuts the key before the suffix.
 
 ### The key
 
-- A key is 3 to 64 letters, digits, hyphens and underscores, `[-_A-Za-z0-9]{3,64}`, which is what Connect takes through pins, the strictest of the backends, so that a key that one backend takes, every backend takes (notes).
-- A key may not start with `blockr-draft-`, since the listing leaves out such records as today's drafts ([Records, links and app scripts across the switch](Rewrite-1.6.5#todays-drafts)).
-  Today's saves and uploads refuse that prefix as well ([R/rack.R#L403-L415](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/rack.R#L403-L415)).
-  This rule is the plugin's own, which the key chooser and Upload keep, while the storage API's rule is the first alone, so that no service has to know of today's drafts ([The storage API](Rewrite-1.6.1#records-and-versions)).
+- The plugin fixes no form for a key, since each backend takes the keys that it can keep and refuses any other with `invalid_key` ([The storage API](Rewrite-1.6.1#records-and-versions)).
+  Today's key chooser checks no form either, only that the field is not empty, and it stays open where the backend refuses a key, which a notification reports ([R/server.R#L180-L207](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/server.R#L180-L207)).
 - The key chooser makes a key from a name, in this order:
   1. It turns the name to lower case and drops its accents.
   2. It turns every run of characters other than letters, digits and underscores into one hyphen.
-  3. It drops a leading `blockr-draft-`.
-  4. It cuts the key to 64 characters and trims hyphens from its ends.
-  5. It falls back to `workflow` where fewer than three characters are left.
-- As the user types, the key chooser says where a key breaks the rule, and where the user holds a record of that key among the listing, so that Save stays greyed out until the key fits.
-  Since another page may take the key in the meantime, the failure `key_taken` of `create_record` has the last word, and the chooser then stays open and says so, as it does for any other failure of `create_record` ([The storage API](Rewrite-1.6.1#failures)).
+  3. It trims hyphens from the key's ends.
+  4. It falls back to `workflow` where nothing is left.
+- As the user types, the key chooser says where the user holds a record of that key among the listing, so that Save stays greyed out until the key is free.
+- Where `create_record` fails, the chooser stays open and shows the failure's message, as for `invalid_key`, where the backend does not take the key, and for `key_taken`, where another page took the key in the meantime ([The storage API](Rewrite-1.6.1#failures)).
 
 ### Opening
 
@@ -164,7 +160,7 @@ For a record that the user owns, saved five minutes ago, with two drafts waiting
 - Where the user may only open the record, as a user whose share is not `writable`, Save opens the key chooser as "Save as new workflow…" does, with the key that it suggests, such as `q3-cohorts-copy`, and a line saying that the user may open `jane/q3-cohorts` but not save to it.
   The plugin tells which from the listing, where each record's `writable` says whether the user may add versions to it ([The storage API](Rewrite-1.6.1#the-operations)).
   Until the listing comes, and where it fails, Save tries to add the version, and a save that `add_version` refuses with `forbidden`, there or where the owner took the user's rights away after the listing, opens the key chooser the same way.
-- A board that no record holds asks for a key at its first save, which creates the record and fails where the key is taken ([The storage API](Rewrite-1.6.1#records-and-versions)).
+- A board that no record holds asks for a key at its first save, which creates the record, and which fails where the key is taken or where the backend does not take it ([The key](#the-key), [The storage API](Rewrite-1.6.1#records-and-versions)).
 - "Save as new workflow…" creates a record under a key that the user picks, and moves the URL to it.
   It opens nothing, since the board on the page is the one that the new record holds.
 - The plugin saves or opens one board at a time.
@@ -174,8 +170,10 @@ For a record that the user owns, saved five minutes ago, with two drafts waiting
 
 ### The URL
 
-- As a record opens, and as a save adds a version, the plugin replaces the URL in place, through `history.replaceState()`, with the record's `id`, `user` and `version`, keeping the rest of the URL's query string, as today's `updateQueryString()` replaces it before its reload ([R/utils.R#L141-L144](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/utils.R#L141-L144)).
+- As a record opens, and as a save adds a version, the plugin replaces the URL in place, through `history.replaceState()`, with the record's `id`, `user` and `version`, as today's `updateQueryString()` replaces it before its reload ([R/utils.R#L141-L144](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/utils.R#L141-L144)).
   So Back leaves the app, as it does today, rather than opening the record before, which could drop unsaved work.
+- The plugin keeps every other query parameter of the URL, as today's does ([R/utils.R#L131-L139](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/utils.R#L131-L139)).
+  One of them is the dock's `view`, which names the view that the dock shows as the page starts ([The dock's state](Rewrite-1.2.1#starting-on-a-board)).
 - The URL names `user` only where another user owns the record, and `version` only where the user picked a version, in the version history, a dialog or a link, until the next save drops it, as today's does ([R/utils.R#L158-L171](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/utils.R#L158-L171)).
 - New drops the record from the URL (above), and so does deleting the open record ([The dialogs](#the-dialogs)).
 - As the page starts, the plugin also updates a link made today, as [Records, links and app scripts across the switch](Rewrite-1.6.5#links-made-today) has it.
@@ -199,7 +197,7 @@ For a record that the user owns, saved five minutes ago, with two drafts waiting
   A message carries what it reports, such as `saved` or `no_changes`.
 - Each holds until the plugin next does the same, such as the next save for a save's, so that a save that works takes back why the save before it failed.
   Core withdraws all of them as the next board opens ([Notifications, logging and tracing](Rewrite-1.1.14#notifications)).
-- A failure that the plugin shows itself, such as `key_taken` in the key chooser, or the `forbidden` of a save that opens the chooser ([Saving](#saving)), raises no notification ([Notifications, logging and tracing](Rewrite-1.1.14#taking-a-calls-notifications)).
+- A failure that the plugin shows itself, such as `invalid_key` or `key_taken` in the key chooser, or the `forbidden` of a save that opens the chooser ([Saving](#saving)), raises no notification ([Notifications, logging and tracing](Rewrite-1.1.14#taking-a-calls-notifications)).
 
 ## Open questions
 
@@ -208,12 +206,6 @@ None.
 <details><summary>Notes for implementers</summary>
 
 Today's avatar relies on the dock taking no room for a navbar item that renders nothing, which is among the coupling listed in [Client-drawn dock](Rewrite-1.2), while as one of the plugin's controls it is left out wherever no user is signed in ([The dock's navbar](Rewrite-1.2.5)).
-
-Connect's API takes for a content item's name letters, digits, periods, hyphens and underscores ([Connect's API](https://docs.posit.co/connect/api/)).
-Its error code 5 says that the name must be 3 to 64 of them, though the API's description of the property gives no length.
-Pins creates a content item only for a name of letters, digits, hyphens and underscores ([R/board_connect.R#L504-L519](https://github.com/rstudio/pins-r/blob/335be1f83d889d3bd1ad9d149f3a06a1059ff4c9/R/board_connect.R#L504-L519)), and it refuses a slash in a pin's name on every board ([R/pin-read-write.R#L344-L352](https://github.com/rstudio/pins-r/blob/335be1f83d889d3bd1ad9d149f3a06a1059ff4c9/R/pin-read-write.R#L344-L352)).
-Today's drafts hash their keys for the same reason, since a workflow id may break Connect's rule on a folder board ([R/rack.R#L381-L384](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/rack.R#L381-L384)).
-A record saved today under a key outside the rule, on a folder board, still lists, since the rule binds the key chooser and not the listing, and opens once it has been converted, as any record that today's stack saved does ([Records, links and app scripts across the switch](Rewrite-1.6.5#records-and-files-saved-today)).
 
 Opening a board starts core again, the plugin's `start` and its storage included ([Drawing the board](Rewrite-1.1.8#opening-a-board)).
 So the plugin keeps what has to outlive an opening in its module, which loads once per page: the open record, its board object and the text of that board as the plugin opened or saved it, the listing, and the backend.
