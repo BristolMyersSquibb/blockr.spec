@@ -1,5 +1,5 @@
 # The storage API: operations, the client and the folder backend
-Status: review. Design for [Record storage as a plugin](Rewrite-1.6).
+Status: settled on 2026-12-01. Design for [Record storage as a plugin](Rewrite-1.6).
 
 One of the design pages of blockr.storage ([Record storage as a plugin](Rewrite-1.6)): the operations through which the plugin reaches every backend, with their args, their replies and their failures, what a record and a version are to them, who the user is, which a service learns from the sign-in that it shares with the app, how the plugin chooses its backend and learns of it in its once-per-page request, a service of a deployment's own, which speaks the storage API in any language, how R serves the API on pins, on Connect or on a pins folder, and the folder backend, through which R serves it on a pins folder of its own disk.
 It shapes the Work items of [Record storage as a plugin](Rewrite-1.6#work) that send the storage plugin's requests while its `storage.load()` runs, write the storage API's description and its client, document the API in a vignette, and serve it from R on a pins folder and on Connect.
