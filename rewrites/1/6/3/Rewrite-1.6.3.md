@@ -1,5 +1,5 @@
 # The controls and dialogs: opening, saving, New and the URL
-Status: review. Design for [Record storage as a plugin](Rewrite-1.6).
+Status: settled on 2026-12-01. Design for [Record storage as a plugin](Rewrite-1.6).
 
 One of the design pages of blockr.storage ([Record storage as a plugin](Rewrite-1.6)): the storage controls that every frontend draws for the plugin, with their rows and states, the dialogs of the plugin's own, opening a record as the page starts and later, saving, the key chooser and the key that it suggests, New, how the URL follows the open record, the controls where the plugin has no backend or may not save, the avatar and the plugin's notifications.
 It shapes the Work items of [Record storage as a plugin](Rewrite-1.6#work) that let a plugin open the board that R sent, rebuild today's session management as Record storage with its controls and its dialogs, offer Save, Open and New where the plugin has no backend, and open the record that a URL names.
