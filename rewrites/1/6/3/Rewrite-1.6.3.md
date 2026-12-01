@@ -98,7 +98,7 @@ For a record that the user owns, saved five minutes ago, with two drafts waiting
   Each row shows the record's key, its owner where another user owns it, and how long ago it was saved, with Load, which closes the dialog and opens the record in place, a link that opens it in a new tab, Download, and Delete.
   It expands to its versions, each showing how long ago it was saved and its version, with the same four.
   The open version has no Load and no Delete, as today's has none, and the latest version has no Delete, since the storage API refuses to delete it, as Connect refuses to delete the bundle that a pin serves ([The storage API](Rewrite-1.6.1#the-operations)).
-  Delete shows only on the records that the user owns and on their versions, as "Share…" does, since sharing makes other users viewers of a record, who may open it but not change it ([Connect from the browser](Rewrite-1.6.2#sharing)).
+  Delete shows only on the records that the user owns and on their versions, as "Share…" does, since sharing makes other users viewers of a record, who may open it but not change it ([The Connect backend](Rewrite-1.6.2#sharing)).
   A collaborator, whom Connect's own settings add, may add versions to another user's record ([Saving](#saving)), but sees no Delete on it, since `writable` says only that the user may add versions.
   A selection with select-all, which takes every record that the search leaves, downloads the records that it holds and deletes those of them that the user owns, and Upload adds records from files.
 - Delete asks first, in a dialog of blockr.ui's that names the record, the version or how many records the selection holds, since a deleted record or version does not come back, where today's asks through the browser's `confirm()`.
@@ -110,7 +110,7 @@ For a record that the user owns, saved five minutes ago, with two drafts waiting
   Where the user holds that key already, Upload adds `-copy`, then `-copy-2` and on, as "Save as new workflow…" does, so that an upload never adds a version to another record (condition 4).
   So a record that a download carries to another backend keeps its key there (condition 5).
   It stores a file once `core.store.check()` passes it, and skips any other, a file of today's stack among them, with a notification that names the file and why the check refused it ([Records, links and app scripts across the switch](Rewrite-1.6.5#records-and-files-saved-today)).
-- "Share…" opens the sharing settings ([Connect from the browser](Rewrite-1.6.2#sharing)): the access, as Private, Restricted, Logged-in or Public, as today's settings set it, where Private is `acl` with no shares, and for Restricted the users and groups whom the record is shared with, collaborators included, each with Remove, and a search of users that shares the record with the user picked.
+- "Share…" opens the sharing settings ([The Connect backend](Rewrite-1.6.2#sharing)): the access, as Private, Restricted, Logged-in or Public, as today's settings set it, where Private is `acl` with no shares, and for Restricted the users and groups whom the record is shared with, collaborators included, each with Remove, and a search of users that shares the record with the user picked.
   The search shows each user's email, or else their username, under their name, as today's does ([R/server.R#L1053-L1080](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/server.R#L1053-L1080)).
   Picking Private removes every share, as today's does ([R/server.R#L1094-L1121](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/server.R#L1094-L1121)).
   The dialog leaves out what the backend's capabilities do not give: the access without `visibility`, the shares without `sharing`, and the search without `user_discovery` ([The storage API](Rewrite-1.6.1#the-operations)).
@@ -157,7 +157,7 @@ For a record that the user owns, saved five minutes ago, with two drafts waiting
 ### Saving
 
 - The controls save the JSON board that `core.store.save()` writes ([Serialization](Rewrite-1.1.4#files)).
-- Save adds a version to the record that the plugin opened, unless the board is the one that the plugin opened or saved last, which it tells by the board's text ([The storage API](Rewrite-1.6.1#records-and-versions)), and which it reports as "No changes to save", as today.
+- Save adds a version to the record that the plugin opened, unless the board is the one that the plugin opened or saved last, which it tells by the board object and, where a step was taken since, by the board's text ([The storage API](Rewrite-1.6.1#records-and-versions)), and which it reports as "No changes to save", as today.
 - Save adds a version to a record that another user owns only where the user may add versions to it, as a collaborator may on Connect, which today's Save allows too, since it saves under the open record's owner ([R/connect.R#L38-L40](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/connect.R#L38-L40)).
 - Where the user may only open the record, as a user whom its owner shared it with, Save opens the key chooser as "Save as new workflow…" does, with the key that it suggests, such as `q3-cohorts-copy`, and a line saying that the user may open `jane/q3-cohorts` but not save to it.
   The plugin tells which from the listing, where each record's `writable` says whether the user may add versions to it ([The storage API](Rewrite-1.6.1#the-operations)).
@@ -180,13 +180,13 @@ For a record that the user owns, saved five minutes ago, with two drafts waiting
 
 ### Without a backend
 
-- The plugin has no backend on Connect for a visitor without a key, such as one who is not signed in, where a service refuses with `unauthorized`, and where a service speaks a version of the storage API that the plugin does not, which a notification names ([The storage API](Rewrite-1.6.1#the-operations)).
+- The plugin has no backend where R would serve Connect's pins to a visitor without a key, such as one who is not signed in, where a service refuses with `unauthorized`, and where a service speaks a version of the storage API that the plugin does not, which a notification names ([The storage API](Rewrite-1.6.1#the-operations)).
   Its controls are then Save, which saves a download as core's Save does, Open, which opens an upload, and "New workflow", beside the drafts button.
 - A status says why no records show.
   Its tooltip names what is missing, as the reply to the once-per-page request names it ([The storage API](Rewrite-1.6.1#the-once-per-page-request)): a Connect sign-in, the app's Visitor API Key integration on Connect, which the app's owner can add only where the app requires a login, or a sign-in to the service.
   Where the service gives its `sign_in`, a button "Sign in" beside the status opens it in a new tab, since a status runs nothing ([The storage API](Rewrite-1.6.1#who-the-user-is)).
   As the user comes back to the page after signing in there, the plugin asks the backend's `user` again, so that the records and the controls come back without a reload.
-- Where the backend's capability `saving` is false, as on Connect for a key with the Viewer role, whether the visitor's role or the cap of the app's integration gives it ([Connect from the browser](Rewrite-1.6.2#what-a-visitors-role-allows)), the controls list and open records as with a backend, while Save saves a download, whichever record is open.
+- Where the backend's capability `saving` is false, as on Connect for a key with the Viewer role, whether the visitor's role or the cap of the app's integration gives it ([The Connect backend](Rewrite-1.6.2#what-a-visitors-role-allows)), the controls list and open records as with a backend, while Save saves a download, whichever record is open.
   They leave out "Save as new workflow…", Upload and Delete, and the status says that the user may open records here but not save them.
 
 ### Notifications
@@ -214,7 +214,7 @@ Today's drafts hash their keys for the same reason, since a workflow id may brea
 A record saved today under a key outside the rule, on a folder board, still lists, since the rule binds the key chooser and not the listing, and opens once it has been converted, as any record that today's stack saved does ([Records, links and app scripts across the switch](Rewrite-1.6.5#records-and-files-saved-today)).
 
 Opening a board starts core again, the plugin's `start` and its storage included ([Drawing the board](Rewrite-1.1.8#opening-a-board)).
-So the plugin keeps what has to outlive an opening in its module, which loads once per page: the open record, the text of its board as the plugin opened or saved it, the listing, and the backend with its key.
+So the plugin keeps what has to outlive an opening in its module, which loads once per page: the open record, its board object and the text of that board as the plugin opened or saved it, the listing, and the backend.
 A board that opens without the plugin's call, as where another plugin calls `core.store.open()`, holds no record, so the plugin then drops the record from the URL, as New does.
 
 A browser opens a new tab or a file picker only within the user's click or key press.

@@ -44,7 +44,7 @@ An upload stores a file only once `blockr_deser()` reads it, and skips any other
 - A deployment that keeps records saved today runs `convert_file()` over them in R, and the migration notes say how.
   It writes each JSON board back as a new version of its record, so that the record keeps its key and its title, and the links made today open it (Links made today).
   The versions that today's stack saved stay as they were, and the store refuses each of them, whether or not their record was converted.
-- The Connect backend reads the pins of records saved today as it reads its own, their `data.txt` in YAML included ([Connect from the browser](Rewrite-1.6.2#the-bundle)), and the folder backend reads those of today's local board through today's methods ([The storage API](Rewrite-1.6.1#the-folder-backend)).
+- R reads the pins of records saved today through pins, as it reads its own, on Connect ([The Connect backend](Rewrite-1.6.2#records-as-pins)) as on today's local board ([The storage API](Rewrite-1.6.1#the-folder-backend)).
   So the plugin lists every record saved today, and opens each that was converted.
   A deployment that saved its records today through a backend of its own may serve them through a service of its own, and converts those that it keeps in the same way.
 - A converted record opens under the name that its board held when it was saved, since the conversion takes the board's name from today's `board_name` board option ([Defining a board in R](Rewrite-1.1.3#the-script)).
@@ -83,15 +83,15 @@ What changes for an app script, each change argued on the page that it links:
 - The loader `rack_loader()` goes, since the plugin's `storage.load()` opens the record that a URL names ([The controls and dialogs](Rewrite-1.6.3#opening)).
   A script drops the `loader` that it passes to `serve()`, which takes none any more ([Defining a board in R](Rewrite-1.1.3#the-opening-board)).
   That holds as well for a loader of the script's own that wraps `rack_loader()`, such as one that keeps the script's board where the URL names no record, since that board is what such a URL opens now.
-- The blockr option `session_mgmt_backend` names a service by its URL, where today it holds a backend or a function that returns one ([The storage API](Rewrite-1.6.1#choosing-the-backend)).
+- The blockr option `session_mgmt_backend` becomes `session_backend`, which takes `"pins"`, its default, or a service's URL, where today's holds a backend or a function that returns one ([The storage API](Rewrite-1.6.1#choosing-the-backend)).
   A script drops it where its value is `user_pins_board()`, `pins::board_local()`, or a function of the script's own that does what `user_pins_board()` does: a board on the visitor's key on Connect, and a local board elsewhere.
-  A script that sets it to `pins::board_folder()` sets the blockr option `session_folder` to that folder instead, which R serves only where it runs off Connect ([The storage API](Rewrite-1.6.1#the-folder-backend)).
+  A script that sets it to `pins::board_folder()` sets the blockr option `session_folder` to that folder instead, which R then serves wherever it runs, Connect included ([The storage API](Rewrite-1.6.1#the-folder-backend)).
   A script may set it to a board on the app's own Connect key, such as `pins::board_connect`, which today's README gives for one store that every visitor shares.
   Such a script drops it, and its deployment changes as Deployments says (below).
-  A script that sets it to a backend of its own, of class `rack_backend`, names a service that speaks the storage API instead ([The storage API](Rewrite-1.6.1#a-deployments-own-service)).
-- As the app starts, blockr.session refuses a value of `session_mgmt_backend` that is not a string, with an error that names `session_folder`.
-  Without that error, a script that the notes missed would save to another backend without a word, since R leaves out of what the browser reads every blockr option that it cannot write as JSON ([Board options and blockr options](Rewrite-1.1.13#blockr-options)).
-- The function `user_pins_board()` goes, since R opens no pins board for the browser but that of the folder backend ([The storage API](Rewrite-1.6.1#the-folder-backend)).
+  A script that sets it to a backend of its own, of class `rack_backend`, names in `session_backend` a service that speaks the storage API instead ([The storage API](Rewrite-1.6.1#a-deployments-own-service)).
+- As the app starts, blockr.session refuses the blockr option `session_mgmt_backend`, whatever its value, and a value of `session_backend` other than `"pins"` or a URL, such as a pins board or a function, with an error that names the migration notes ([The storage API](Rewrite-1.6.1#choosing-the-backend)).
+  Without that error, a script that the notes missed would save to the default backend without a word.
+- The function `user_pins_board()` goes, since R picks the pins board itself, a board on the visitor's key on Connect or a pins folder ([The storage API](Rewrite-1.6.1#serving-the-api-from-r)).
 - The function `avatar_navbar_item()` stays, and returns the navbar item that places the plugin's avatar status apart ([The controls and dialogs](Rewrite-1.6.3#the-avatar)).
 - A dock app passes `drop = "name"` to `custom_navbar()`, so that its bar shows the record's key alone rather than beside the board's name ([The dock's navbar](Rewrite-1.2.5#app-scripts-from-today)).
 - The rack layer's exports go, since the storage API takes their place ([The storage API](Rewrite-1.6.1#the-operations)): `as_rack_id()`, `new_rack_id()`, `new_rack_record()`, and every function whose name starts with `rack_` but `rack_loader()` (above).
@@ -103,15 +103,15 @@ What changes for an app script, each change argued on the page that it links:
 ### Deployments
 
 - On Connect, a deployment that saves for its visitors associates a Visitor API Key integration with the app, and sets the integration's maximum role to Publisher.
-  Its visitors need the Publisher role too ([Connect from the browser](Rewrite-1.6.2#what-a-visitors-role-allows)).
+  Its visitors need the Publisher role too ([The Connect backend](Rewrite-1.6.2#what-a-visitors-role-allows)).
   On Connect's default roles, a key at the Viewer role creates no content ([Role permissions](https://docs.posit.co/connect/admin/user-management/role-permissions/)), so a visitor whose key is capped at Viewer saves downloads alone.
-  A cap at Publisher gives the plugin all that it does, while a higher cap would put an administrator's rights in the page, which holds the key in its memory ([Connect from the browser](Rewrite-1.6.2#what-a-visitors-role-allows)).
+  A cap at Publisher gives the plugin all that it does, while a higher cap would put an administrator's rights in R's process, which holds the key ([The Connect backend](Rewrite-1.6.2#what-a-visitors-role-allows)).
   So the migration notes raise the maximum role that today's README sets to Viewer (Today), to Publisher and no higher.
 - A deployment on Connect without that integration saves today under the publisher's account, through the app's own key (Today).
   After the switch, its visitors have no backend until the integration is associated ([The controls and dialogs](Rewrite-1.6.3#without-a-backend)).
-  An app that is open to anyone without a login gets no visitor's key at all ([Connect from the browser](Rewrite-1.6.2#the-visitors-key)), so its visitors save downloads alone, unless it runs a service of its own.
+  An app that is open to anyone without a login gets no visitor's key at all ([The Connect backend](Rewrite-1.6.2#the-visitors-key)), so its visitors save downloads alone, unless it sets `session_folder` or runs a service of its own.
   Its records stay under the publisher's account, for the deployment to sort out by hand.
-  A deployment that needs one store that every visitor shares, as such an app's visitors share one today, runs a service of its own ([Connect from the browser](Rewrite-1.6.2#the-visitors-key)).
+  A deployment that needs one store that every visitor shares, as such an app's visitors share one today, sets `session_folder` to a folder on a disk that every R process of the app reaches, or runs a service of its own ([The storage API](Rewrite-1.6.1#the-folder-backend)).
 - A deployment that keeps the records that its visitors saved today converts them with `convert_file()`, after which they open (Records and files saved today).
 
 ### The migration notes
@@ -134,6 +134,6 @@ Today's content hash is `rlang::hash()` of the R list that a save writes ([R/rac
 Today's drafts take the key `blockr-draft-record-<hash>` for the draft of a record, and `blockr-draft-session-<epoch>-<hash>` for the draft of a board that no record holds, where the hash is the first eight characters of `rlang::hash()` of the record's key or of the session's own key ([R/rack.R#L393-L430](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/rack.R#L393-L430)).
 So nothing but the prefix tells a draft from a record, and only R can tell which record a draft belongs to.
 
-R calls the method of `plugin_requests()` for the plugin's class as `serve()` builds the app ([Plugins](Rewrite-1.1.12#plugin-classes)), so that method is where blockr.session can refuse a `session_mgmt_backend` that is not a string.
+R calls the method of `plugin_requests()` for the plugin's class as `serve()` builds the app ([Plugins](Rewrite-1.1.12#plugin-classes)), so that method is where blockr.session can refuse today's `session_mgmt_backend`, a value of `session_backend` other than `"pins"` or a URL, and a setting that has no use.
 
 </details>

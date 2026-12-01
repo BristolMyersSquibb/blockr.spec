@@ -1,16 +1,16 @@
-# Connect from the browser: the visitor's key, pin bundles and sharing
+# The Connect backend: the visitor's key, pins and sharing
 Status: review. Design for [Session management as a storage plugin](Rewrite-1.6).
 
-One of the design pages of session management ([Session management as a storage plugin](Rewrite-1.6)): how the plugin reaches Connect from the browser, with the key that R exchanges for the visitor's session token, what the visitor's role on Connect allows, the calls to Connect's API behind each operation of the storage API, the pins that hold records, those that today's blockr.session saved included, the bundle that a save deploys, the Connect tag, sharing and the search of users, the recorded responses of Connect's API that its tests run against, and the spike that tries all of it on a Connect server first.
-It shapes the Work items of [Session management as a storage plugin](Rewrite-1.6#work) that pass a plugin's request function the headers of the HTTP request that opened the session, run the spike, write the Connect backend and exchange the visitor's session token for a key.
-The operations are [The storage API](Rewrite-1.6.1)'s, and the dialog in which a user shares a record is [The controls and dialogs](Rewrite-1.6.3#the-dialogs)'s.
+One of the design pages of session management ([Session management as a storage plugin](Rewrite-1.6)): how R serves the storage API on Connect, with the key that it exchanges for the visitor's session token, what the visitor's role on Connect allows, the calls to Connect's API and to pins behind each operation, the pins that hold records, those that today's blockr.session saved included, the Connect tag, sharing and the search of users, the fixtures that its tests run against, and what building it checks on a Connect server.
+It shapes the Work items of [Session management as a storage plugin](Rewrite-1.6#work) that pass a plugin's request function the headers of the HTTP request that opened the session, exchange the visitor's session token for a key, and serve the storage API from R on Connect.
+The operations are [The storage API](Rewrite-1.6.1)'s, and so is how R answers them as the plugin's requests ([The storage API](Rewrite-1.6.1#serving-the-api-from-r)), while the dialog in which a user shares a record is [The controls and dialogs](Rewrite-1.6.3#the-dialogs)'s.
 
 ## What must hold
 
-1. On Connect, a visitor who is signed in lists, opens, saves, versions, shares and deletes their records with no storage call through R ([Session management as a storage plugin](Rewrite-1.6#what-must-hold), condition 2).
-2. R takes part only to exchange the visitor's session token for a key, once for each R process that serves the page, and the browser keeps the key in the page's memory alone.
+1. On Connect, a visitor who is signed in lists, opens, saves, versions, shares and deletes their records through R, which serves the storage API on pins with the visitor's key ([Session management as a storage plugin](Rewrite-1.6#what-must-hold), condition 2).
+2. R exchanges the visitor's session token for a key once for each R process that serves the page, and keeps the key in that process, so that no reply carries it to the browser.
 3. A visitor reaches only what their own key reaches, and lists only the records that the key may open, so that no visitor lists or opens the records of another but those shared with them, whatever role their key holds.
-4. A record that the plugin saves on Connect is a pin that pins reads in R, as the records saved today are, which list, and open once blockr.convert's `convert_file()` has converted them ([Records, links and app scripts across the switch](Rewrite-1.6.5#records-and-files-saved-today), [Session management as a storage plugin](Rewrite-1.6#what-must-hold), condition 6).
+4. A record that the plugin saves on Connect is a pin that pins writes in R, as the records saved today are, which list, and open once blockr.convert's `convert_file()` has converted them ([Records, links and app scripts across the switch](Rewrite-1.6.5#records-and-files-saved-today), [Session management as a storage plugin](Rewrite-1.6#what-must-hold), condition 6).
 5. The capabilities follow what the visitor's key may do, as Connect reports it for that key, so that the controls offer no Save of a record on a key that may not create content, such as a viewer's, while they list and open the records shared with its visitor.
 
 ## Today
@@ -30,28 +30,28 @@ Its README has the integration cap keys at Viewer, which it calls enough for rea
 
 ### The visitor's key
 
-On Connect, where the blockr option `session_mgmt_backend` is unset, R's function for the request `session_backend` takes these steps, each call on the content's own key, `CONNECT_API_KEY`:
+On Connect, where the blockr option `session_backend` is `"pins"` and `session_folder` is unset, R's function for the request `storage_backend` takes these steps, each call on the content's own key, `CONNECT_API_KEY`:
 
 1. It lists the integrations that are associated with the app, through `GET /v1/content/{guid}/oauth/integrations/associations`.
    It replies `{ backend: "none", missing: "integration" }` where none of them has the template `connect`, the Visitor API Key integration, which gives keys to Connect's own API.
 2. It replies `{ backend: "none", missing: "sign_in" }` where the headers name no user in `Shiny-Server-Credentials`, which Connect sets for a visitor who is signed in.
 3. It posts the visitor's session token to Connect's `/__api__/v1/oauth/integrations/credentials`, as a token exchange of [RFC 8693](https://datatracker.ietf.org/doc/html/rfc8693) that requests `urn:posit:connect:api-key`, as connectapi's `get_oauth_credentials()` does ([R/get.R#L803-L828](https://github.com/posit-dev/connectapi/blob/7c4683625ef05b0f233a525195f1893608ed9636/R/get.R#L803-L828)).
    Where the app has more than one integration, as an app that also reaches a database through one has, it names the Visitor API Key integration in `audience`, which Connect then needs ([OAuth integrations](https://docs.posit.co/connect/user/oauth-integrations/)).
-4. It replies `{ backend: "connect", server, key }`, where `server` is Connect's address as the browser reaches it, which R takes from the `content_url` that Connect's API gives for the app itself, since `CONNECT_SERVER` may be an address that only R reaches (notes).
+4. It keeps the key in its process, under the visitor's session token, and replies `{ backend: "connect" }`.
 
 The replies are those of [The storage API](Rewrite-1.6.1#the-once-per-page-request), and where the plugin gets no backend, its status says which of the two is missing ([The controls and dialogs](Rewrite-1.6.3#without-a-backend)).
 
-- R's function reads the token and the user from the headers of the HTTP request that opened the session, which core passes it in the reserved argument `headers`, as the transport gives them, so that reading them needs nothing of Shiny's session ([Plugins](Rewrite-1.1.12#a-plugins-requests)).
+- R's functions read the token and the user from the headers of the HTTP request that opened the session, which core passes them in the reserved argument `headers`, as the transport gives them, so that reading them needs nothing of Shiny's session ([Plugins](Rewrite-1.1.12#a-plugins-requests)).
+- The function of each operation takes the key that the process keeps under the session's token, and exchanges the token itself where the process keeps none, as `storage_backend` does.
 - Connect has added a Visitor API Key integration by default since 2025.05.0, and the app's owner associates it with the app ([Obtaining a visitor API key](https://docs.posit.co/connect/user/oauth-integrations/#obtaining-a-visitor-api-key), [Posit Connect 2025.05.0](https://docs.posit.co/connect/news/#posit-connect-2025.05.0)).
   The exchange needs Connect 2025.01.0 or later, and `audience` needs 2025.07.0, as connectapi checks ([R/connect.R#L1034](https://github.com/posit-dev/connectapi/blob/7c4683625ef05b0f233a525195f1893608ed9636/R/connect.R#L1034), [R/get.R#L811-L813](https://github.com/posit-dev/connectapi/blob/7c4683625ef05b0f233a525195f1893608ed9636/R/get.R#L811-L813)).
   So R leaves `audience` out where the app has that integration alone.
 - Connect associates no Visitor API Key integration with an app that is open to anyone without a login, so its visitors get no key, and the plugin has no backend there (notes).
 - The key carries only the visitor's own rights, at the lesser of the visitor's role and the role that the integration caps it at ([Connect API integrations](https://docs.posit.co/connect/admin/integrations/oauth-integrations/connect/)).
-- The browser keeps the key in the page's memory alone, as the assistant keeps a visitor's own key ([Model access](Rewrite-1.4.1#how-a-call-is-authenticated)).
-- The key lives as long as the R process that asked for it, since Connect deletes it as that process exits (notes).
-  So once Connect refuses the key with 401, as after R's process restarts, the Connect backend asks R again through `session_backend` and repeats the refused call once with the new key.
-- The app's own Connect key, which today's `user_pins_board()` takes where the visitor has no key, goes, since it works for every visitor and so cannot go to the browser, and since every visitor saves under the publisher's account on it (notes).
-  The Roadmap places calls on such a key with a server of our own ([Roadmap](Roadmap#a-server-of-our-own)).
+- No reply carries the key, so the browser never holds it, and R calls Connect at the address that `CONNECT_SERVER` gives, which may be one that only R reaches (notes).
+- The key lives as long as the R process that asked for it, since Connect deletes it as that process exits (notes), and so does what the process keeps of it.
+- The app's own Connect key, which today's `user_pins_board()` takes where the visitor has no key, goes, since every visitor saves under the publisher's account on it, and so lists, opens and overwrites the records of all the others (notes).
+  A deployment that wants one store that every visitor shares sets the blockr option `session_folder` instead ([The storage API](Rewrite-1.6.1#the-folder-backend)), and the Roadmap places calls on such a key with a server of our own ([Roadmap](Roadmap#a-server-of-our-own)).
 
 ### What a visitor's role allows
 
@@ -62,29 +62,29 @@ The replies are those of [The storage API](Rewrite-1.6.1#the-once-per-page-reque
   The call `GET /v1/roles/{name}/permissions` gives what the key's role may do, while the Administrator role holds every permission.
 - The capabilities follow those permissions ([The storage API](Rewrite-1.6.1#the-operations)): `saving` where the role holds `content:publish`, `content:update`, `bundles:upload` and `bundles:deploy`, `sharing` and `visibility` where it holds `content:update`, through which the owner or a collaborator of a content item changes who may open it, and `user_discovery` where it holds `users:read`.
 - Where Connect answers `GET /v1/roles` with 404, as a server without its roles API does, the backend takes the key's role from the `user_role` of `GET /v1/user`, and Connect's default permissions for that role (notes).
-  The spike checks which role that call gives on a key that the integration caps below its visitor's role (below), since where it gives the visitor's own, the capabilities offer what the key may not do, and those calls fail with `forbidden`.
+  Building the backend checks which role that call gives on a key that the integration caps below its visitor's role (below), since where it gives the visitor's own, the capabilities offer what the key may not do, and those calls fail with `forbidden`.
 - On a key with the Viewer role and Connect's default permissions, the capabilities give `saving`, `sharing`, `visibility` and `user_discovery` as false.
   The controls then list and open the records that others share with the visitor, and save a download in place of a record ([The controls and dialogs](Rewrite-1.6.3#without-a-backend)).
-- So the plugin works under any cap of the integration, while a cap at Publisher gives it all that it does and keeps an administrator's rights out of the page, which holds the key in its memory.
-  Under a cap at Viewer, which today's README sets, no key may create content by Connect's default permissions, so the plugin saves no record for anyone, which the spike checks (below).
+- So the plugin works under any cap of the integration, while a cap at Publisher gives it all that it does and keeps an administrator's rights out of R's process, which holds the key.
+  Under a cap at Viewer, which today's README sets, no key may create content by Connect's default permissions, so the plugin saves no record for anyone, which building the backend checks (below).
   Under a cap at Administrator, an administrator's key sees every content item on the server, of which `list_records` keeps those that the key may open (below).
 
 ### Records as pins
 
 - A record is a pin, a content item whose `content_category` is `pin`, as today, named by the record's key, which Connect keeps unique among its owner's content, so that a record's owner and key find its content item through `GET /v1/content?name=<key>&include=owner` ([Connect's API](https://docs.posit.co/connect/api/)).
-- The Connect backend calls Connect's API on the server that serves the app, with the header `Authorization: Key <key>` and without the browser's cookies, so that the key alone authenticates each call.
-- Each operation of the storage API becomes these calls, under `/__api__`:
+- R calls Connect's API and pins on the visitor's key alone, as today's `user_pins_board()` opens its board on it ([R/backend.R#L83-L99](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/backend.R#L83-L99)).
+- R answers each operation of the storage API with these calls, to Connect's API under `/__api__`, or to pins, which writes and reads the bundles of versions as it does today:
 
-| Operation | Calls to Connect's API |
+| Operation | What R calls |
 |---|---|
 | `capabilities` | `GET /v1/roles` and `GET /v1/roles/{name}/permissions` for the key's role, or `GET /v1/user` where Connect has no roles API, which set the flags (above) |
 | `user` | `GET /v1/user`, whose `username` is the owner and whose first and last names, or else its `username`, are the name |
 | `list_records` | `GET /v1/content?include=owner`, or `GET /v1/search/content?q=tag:"<tag>"&include=owner` page by page where the Connect tag is set, keeping the pins whose `app_role` is not `none`, which Connect gives an item that the key sees but may not open, as an administrator's key sees every item, each with its owner's `username`, its `last_deployed_time` as the time it was saved, and `writable` where its `app_role` is `owner` or `editor` |
-| `record_versions` | `GET /v1/content/{guid}/bundles` page by page, each bundle's `id` being a version and its `created_time` the time it was saved |
-| `read_version` | The version's `data.txt` and then the file that it names, from the path `_rev<version>/` of the content's URL, the version being the content item's `bundle_id` where the args name none, and the `created` of the `data.txt` being the time it was saved |
+| `record_versions` | `GET /v1/content/{guid}/bundles` page by page, each bundle's `id` being a version and its `created_time` the time it was saved, since `pins::pin_versions()` reads the first page alone (notes) |
+| `read_version` | `pins::pin_meta()` and `pins::pin_download()` for the version, the version being the content item's `bundle_id` where the args name none, and the `created` of its metadata being the time it was saved |
 | `create_record` | `POST /v1/content` with the key as its `name` and `title` and the access type `acl`, then the calls of `add_version`, and `DELETE /v1/content/{guid}` where those fail, so that the key is free again |
-| `add_version` | `POST /v1/content/{guid}/bundles` with the bundle (below), `POST /v1/content/{guid}/deploy` with its `id` as the `bundle_id`, then `GET /v1/content/{guid}/bundles/{id}` until the bundle is `active` or its `deploy_failed_time` is set, and `DELETE /v1/content/{guid}/bundles/{id}` where the deploy failed |
-| `delete_version` | `DELETE /v1/content/{guid}/bundles/{version}`, for a version other than the content item's `bundle_id`, which Connect refuses to delete while it serves it ([The storage API](Rewrite-1.6.1#the-operations)) |
+| `add_version` | `pins::pin_upload()` of the board's text as the file `<key>.json`, with the key as its title and the pin tag `blockr-session`, which uploads a bundle, deploys it and waits for the deploy, as today's save does ([R/connect.R#L369-L412](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/connect.R#L369-L412)) |
+| `delete_version` | `pins::pin_version_delete()`, for a version other than the content item's `bundle_id`, which Connect refuses to delete while it serves it ([The storage API](Rewrite-1.6.1#the-operations)) |
 | `delete_record` | `DELETE /v1/content/{guid}` |
 | `access` | The content item's `access_type`, and every user and group of `GET /v1/content/{guid}/permissions`, collaborators included, each user named from `GET /v1/users/{guid}` and each group from `GET /v1/groups/{guid}` (below) |
 | `set_access` | `PATCH /v1/content/{guid}` with the `access_type` |
@@ -93,25 +93,14 @@ The replies are those of [The storage API](Rewrite-1.6.1#the-once-per-page-reque
 | `find_users` | `GET /v1/users?prefix=<query>`, each user's `guid` being the principal, its first and last names, or else its `username`, the name, beside its `email`, where Connect gives one, and its `username` |
 
 - The backend refuses a key outside the key's rule, 3 to 64 letters, digits, hyphens and underscores, with `invalid_key` before it calls Connect, since Connect takes periods too ([The controls and dialogs](Rewrite-1.6.3#the-key)).
-- Connect's failures map to those of the storage API: a 404 to `not_found`, a 403 to `forbidden`, and a 409 with Connect's code 26, a name that the owner holds already, to `key_taken` ([Connect's API](https://docs.posit.co/connect/api/), [The storage API](Rewrite-1.6.1#failures)).
-  A 401 asks R for a new key (above), and a second one rejects with `unauthorized`.
-  Any other failure rejects with `failed`, with the `error` of Connect's reply as its message.
-- The backend polls the bundle, where pins polls the deploy's task.
-  On a cluster of Connect servers, only the node that runs a task answers for it, and the load balancer finds that node by the cookies of the deploy's reply, which the backend does not send (notes).
-- Without the Connect tag, the listing holds every pin that the visitor sees, as today's does, and a pin that holds no record shows only as it fails to open, since only its `data.txt` tells, which the listing does not read.
-- A pin without the pin tag `blockr-session` in its `data.txt` holds no record, so `read_version` fails with `not_found`, as today's refuses to open it (notes).
+- Connect's failures map to those of the storage API, whether R calls Connect's API or pins does: a 404 to `not_found`, a 403 to `forbidden`, a 401 to `unauthorized`, and a 409 with Connect's code 26, a name that the owner holds already, to `key_taken` ([Connect's API](https://docs.posit.co/connect/api/), [The storage API](Rewrite-1.6.1#failures)).
+  Any other failure replies `failed`, with the message of Connect's reply or of the condition that pins raised.
+- Without the Connect tag, the listing holds every pin that the visitor sees, as today's does, and a pin that holds no record shows only as it fails to open, since only its metadata tells, which the listing does not read.
+- A pin without the pin tag `blockr-session` holds no record, so `read_version` replies `not_found`, as today's refuses to open it (notes).
 - The Connect tag, the blockr option `session_connect_tag`, filters the listing on Connect's side, and `create_record` applies it to the record's content item with `POST /v1/content/{guid}/tags`, resolving its id from `GET /v1/tags` (notes).
   The content item keeps the tag through every later version, so no other save applies it, where today's applies it at each save.
-  The backend reads that blockr option with `core.blockrOption()`.
+  R reads that blockr option itself.
 - Today's renaming of a record through a content's title goes, since no control uses it once the plugin sets no board's name ([The storage API](Rewrite-1.6.1#records-and-versions)).
-
-### The bundle
-
-- The bundle of a version holds four files: the JSON board as `<key>.json`, `data.txt` with the pin's metadata, an `index.html` that links the board's file, and a `manifest.json` that names the content a static pin, with `index.html` as its page ([R/board_connect_bundle.R#L34-L52](https://github.com/rstudio/pins-r/blob/335be1f83d889d3bd1ad9d149f3a06a1059ff4c9/R/board_connect_bundle.R#L34-L52)).
-  Pins writes these four as well, and beside them the scripts and styles of its preview page, which the backend leaves out, since its `index.html` only links the board's file.
-- Its `data.txt` holds `file`, `file_size`, `type: "file"`, `title`, `tags: ["blockr-session"]`, `created`, in pins' form `20261127T090000Z`, and `api_version: 1`, written as JSON, which is YAML too, so that pins in R reads it (notes).
-- The backend writes the files as a tar archive of its own making, which a bundle of four files needs no library for, and gzips it with the browser's `CompressionStream`, which Chrome has since version 80, Firefox since 113 and Safari since 16.4 ([CompressionStream](https://developer.mozilla.org/en-US/docs/Web/API/CompressionStream)).
-- It reads the `data.txt` of a version with a YAML parser, since pins in R writes it as YAML, for today's saves and for the version that a deployment writes back for each record that it converts with blockr.convert's `convert_file()`, and since a record saved today names its file at random, so that only `data.txt` tells which file holds the board (notes).
 
 ### Sharing
 
@@ -121,18 +110,14 @@ The replies are those of [The storage API](Rewrite-1.6.1#the-once-per-page-reque
 
 ### Tests
 
-- The Connect backend's tests replay responses of Connect's API, each a call's request with its response, which a run of the tests against a Connect server records, as today's tests record theirs where `connect_test_recording` is set ([R/tests.R#L73-L132](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/tests.R#L73-L132)).
-- Among them are the `data.txt` and the board of a record that today's blockr.session saved on Connect, which the spike records (below), so that the tests read today's pins as Connect serves them.
-- Today's fixtures go, with the R helpers `mock_board_connect()` and `connect_fixture()`, since each holds what a call in R returned, as an R value that `jsonlite::serializeJSON()` wrote, rather than a response as Connect sent it ([tests/testthat/_fixtures/connect](https://github.com/BristolMyersSquibb/blockr.session/tree/66d950549a905066a2860c1d39da1cf6cf320bc8/tests/testthat/_fixtures/connect)).
-  The board that they download is a stand-in, not one that blockr.session saved ([tests/testthat/helper-connect.R#L25-L32](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/tests/testthat/helper-connect.R#L25-L32)).
+- The Connect backend's tests run in R against fixtures that a run of the tests against a Connect server records, as today's tests record theirs where `connect_test_recording` is set, with today's helpers `mock_board_connect()` and `connect_fixture()` ([R/tests.R#L73-L132](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/tests.R#L73-L132)).
+- The run records the calls that today's backend does not make the same way, such as `GET /v1/roles`, and a record that today's blockr.session saved on Connect, so that the tests list today's pins as Connect serves them.
 
-### The spike
+### What building it checks
 
-- Before the Connect backend is written, a spike on a Connect server with a Visitor API Key integration tries what no one has run yet: from a page that Connect serves, on a visitor's key, it creates a pin, deploys a bundle that the browser built, reads it back, reads a record that today's blockr.session saved, and reads the new pin in R with `pins::pin_download()`.
-- It records the responses of these calls as the first fixtures of the backend's tests (above).
-- It checks which role `GET /v1/roles` and `GET /v1/user` give for a visitor with the Publisher role on a key that the integration caps at Viewer, and whether that key may create content, as today's README expects (Today), and which cap the integration that Connect adds by default has.
-- It passes where each of these works in Chrome, Firefox and Safari, and the backend is then written as above.
-- Should Connect refuse a bundle that the browser built, R writes the pin through a request, as today's pins does, which puts R in every save on Connect, against condition 2 of [Session management as a storage plugin](Rewrite-1.6#what-must-hold), so that the page goes back to the user before that.
+- Building the backend checks on a Connect server with a Visitor API Key integration which role `GET /v1/roles` and `GET /v1/user` give for a visitor with the Publisher role on a key that the integration caps at Viewer, whether that key may create content, as today's README expects (Today), and which cap the integration that Connect adds by default has.
+- It also checks that `pins::pin_upload()` adds the first version to a content item that `create_record` made through `POST /v1/content`.
+- Its issue lists these under "To settle here", and the run records the responses as fixtures of the tests (above).
 
 ## Open questions
 
@@ -144,25 +129,21 @@ Today's records are pins written with `pins::pin_upload()` from the serialized b
 A pin without that tag refuses to open as a record ([R/pins.R#L324-L360](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/pins.R#L324-L360)).
 On Connect, the Connect tag goes through Connect's tag API, and shares through its permissions API.
 On the app's own key, today's second tier, every visitor saves under the publisher's account, so that each visitor lists, opens and overwrites the records of all the others ([R/backend.R#L60-L70](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/backend.R#L60-L70)).
-Pins has clients for R and Python only, and npm has none, so the Connect backend writes and reads pin bundles itself, including those of records saved today.
-Today's `connect_content_find()` takes the first content item of a name, whoever owns it ([R/connect.R#L586-L598](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/connect.R#L586-L598)), while the backend picks the item of the record's owner from the listing's `owner`.
+Pins has clients for R and Python only, and npm has none, so R serves the storage API on Connect, where pins writes and reads the bundles of records, today's included.
+Today's `connect_content_find()` takes the first content item of a name, whoever owns it ([R/connect.R#L586-L598](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/connect.R#L586-L598)), while the backend picks the item of the record's owner from the listing's `owner`, and names a pin to pins by its owner and its key, as `jane/q3-cohorts`.
 As today, the blockr option `session_connect_tag` takes a tag's name or its path, `Category/Name`, and a tag at the top of Connect's tree of tags, a category, filters the listing but cannot be applied, since Connect applies only the tags beneath one ([R/backend.R#L17-L21](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/backend.R#L17-L21)).
 
-Connect gives running content `CONNECT_SERVER` from its setting `Server.EnvAddress`, which an administrator may point at an internal address, so that it can differ from the address in the browser, and it gives the content's own GUID in `CONNECT_CONTENT_GUID` ([Content settings](https://docs.posit.co/connect/user/content-settings/)).
-The `content_url` of `GET /v1/content/{guid}` for that GUID is computed from the GUID on the server's own address, so the part before `content/<guid>` is the address that the browser reaches.
+Connect gives running content its own GUID in `CONNECT_CONTENT_GUID`, and in `CONNECT_SERVER` the address of its setting `Server.EnvAddress`, which an administrator may point at an internal address that only the content reaches ([Content settings](https://docs.posit.co/connect/user/content-settings/)).
 Connect binds a visitor's key to the content process that requested it and deletes it as the process exits, so a key stops working across a restart, and a client takes a fresh key from the latest session token rather than caching one ([Connect API integrations](https://docs.posit.co/connect/admin/integrations/oauth-integrations/connect/)).
 Viewer integrations support neither content open to anyone without a login nor share links ([OAuth integrations](https://docs.posit.co/connect/user/oauth-integrations/)), and Connect refuses to associate a Visitor API Key integration with content that is open to anyone, with its error code 237 ([Connect's API](https://docs.posit.co/connect/api/)).
 Connect's default permissions give the Publisher and Administrator roles every permission that the capabilities read, and the Viewer role none of them, but `users:read` where content runs as the visiting user through Connect's own nameservice ([Role permissions](https://docs.posit.co/connect/admin/user-management/role-permissions/)).
 A role that holds what a save needs but not `content:delete`, which an administrator may revoke, saves records and fails to delete them with `forbidden`.
 Connect gives a content item's `app_role` as `none` where the key may read the item's settings but not open it, as an administrator's key may for every item, and as `owner` or `editor` to the item's owner and its collaborators ([Connect's API](https://docs.posit.co/connect/api/)).
-The page could reach Connect's API with the visitor's own session cookie, as Connect's dashboard does, but Connect documents no such way for content, and the cookie gives the page every right of the visitor's session rather than those of a key that the integration caps.
 
-Connect's API reference says that on a cluster of Connect servers, a task's state comes only from the node that runs the task, which the load balancer finds by the cookies of the deploy's reply ([Connect's API](https://docs.posit.co/connect/api/)).
-It names no such limit for a bundle, whose `active` turns true once its deploy worked, and whose `deploy_failed_time` is set once its deploy failed.
-A content item keeps its name once `POST /v1/content` has created it, and a bundle that was uploaded but never deployed still lists among the bundles for its owner, so a save that fails halfway deletes what it made.
+A content item keeps its name once `POST /v1/content` has created it, so `create_record` deletes the content item where its first version fails, and the key is free again.
 Connect gives its search of content, the bundles of a content item and its users in pages, 20 bundles to a page by default, so the backend follows the pages, as today's search does ([R/connect.R#L550-L584](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/connect.R#L550-L584)).
-
-In a check with pins 1.4.2 on a folder board, `pin_meta()` and `pin_download()` read a version whose `data.txt` was JSON and held no `pin_hash`, while the `data.txt` that `pin_upload()` wrote was YAML, naming a file such as `file745265fc9d34b.json`, the name of the temporary file that today's save uploads ([R/rack.R#L466-L474](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/rack.R#L466-L474)).
+In pins 1.4.2, `pin_versions()` asks Connect for the bundles of a content item with one call, and so reads the first page alone.
+Today's save uploads a temporary file, so a pin saved today names its file at random, such as `file745265fc9d34b.json` ([R/rack.R#L466-L474](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/rack.R#L466-L474)), where `add_version` names it after the key.
 
 On `js-state`, at `f139384`, R calls a plugin's request function with its args, `reads` and `file` alone, so the function has no way to the headers of the request that opened the session, which carry the visitor's session token, but through Shiny's session.
 The second item of the [Work list](Rewrite-1.6#work) changes this, in blockr.core.

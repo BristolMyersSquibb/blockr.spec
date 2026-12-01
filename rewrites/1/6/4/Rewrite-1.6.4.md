@@ -134,6 +134,7 @@ A page that stays hidden while another page deletes its draft writes the draft a
 So where the browser closes first, a discarded draft stays discarded, as the user asked in the other page, and a restored one lives on in the copy that the restoring page wrote.
 
 The store never changes a board in place ([State in JS](Rewrite-1#principles)), so a look at which `core.store.board()` returns the object that the last look read, as when the page hides or shows with no change since, needs neither `core.store.save()` nor a comparison.
+Nor does a look at which it returns the object that the plugin kept as the board opened or as a save landed, which finds no unsaved work ([The storage API](Rewrite-1.6.1#records-and-versions)).
 Such a look only checks, where the board holds unsaved work, that the board's draft is still in the browser, by one read of its id.
 
 </details>
