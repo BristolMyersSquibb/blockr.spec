@@ -10,7 +10,7 @@ How `serve()` takes its arguments belongs to [Defining a board in R](Rewrite-1.1
 ## What must hold
 
 1. An app restyles the whole page with a theme of its own, the frontend's own parts included, by setting theme variables alone, and a value that the app's theme sets wins over the frontend's and over blockr.ui's default, whichever stylesheet loads first.
-   The colours of block categories are the exception, since core's blockr option `category_colors` sets them ([Drawing the board](Rewrite-1.1.8#the-blocks-mark-and-the-status-dot)).
+   The colours of block categories are the exception, since core's blockr option `category_colors` sets them ([Drawing the board](Rewrite-1.1.8#the-block-icon-and-the-status-dot)).
 2. The page draws in the app's theme from the first paint, core's loading note included.
 3. Each value of an app's theme holds in its own mode alone, so that a theme with values for light mode alone leaves dark mode to the frontend.
 4. A name that is no theme variable stops the app as it starts, naming it.
@@ -34,10 +34,10 @@ What a theme sets today goes as follows:
 |---|---|
 | The 33 steps of blockr.ui's palette, such as `blue-600`, which the colours by job refer to | Dropped, since an app's theme sets each job's colour itself ([What an app's theme sets](#what-an-apps-theme-sets)) |
 | The 50 colours by job, such as `color-primary`, `color-primary-hover` and `color-bg-surface` | The 27 colours of the theme variables, such as `--bk-color-primary` and `--bk-color-card`, while a job's hover, subtle fill and subtle border, such as `color-primary-hover`, come from the job's colour in each component ([Colours](Rewrite-1.7.2#colours)) |
-| The 9 colours of block categories | Core's blockr option `category_colors`, outside the theme ([Drawing the board](Rewrite-1.1.8#the-blocks-mark-and-the-status-dot)) |
+| The 9 colours of block categories | Core's blockr option `category_colors`, outside the theme ([Drawing the board](Rewrite-1.1.8#the-block-icon-and-the-status-dot)) |
 | The sizes of text, the radii and the shadows, such as `font-size-xl`, `radius-md` and `shadow-dropdown` | Four sizes of text, from `--bk-text-xs` to `--bk-text-lg`, one radius from which every step derives, and three shadows ([Fonts, sizes, radii, shadows and spacing](Rewrite-1.7.2#fonts-sizes-radii-shadows-and-spacing)) |
 | The focus ring | Its colour, `--bk-color-ring`, while its width and offset are the components' |
-| The weights of the faces, the heights of controls, the block's mark, the transition and eight layers | The components', since no frontend needs its own, while the heights of controls follow the spacing and the size of their text, and every overlay stacks on `--bk-z-index-overlay` ([Fonts, sizes, radii, shadows and spacing](Rewrite-1.7.2#fonts-sizes-radii-shadows-and-spacing)) |
+| The weights of the faces, the heights of controls, the block icon, the transition and eight layers | The components', since no frontend needs its own, while the heights of controls follow the spacing and the size of their text, and every overlay stacks on `--bk-z-index-overlay` ([Fonts, sizes, radii, shadows and spacing](Rewrite-1.7.2#fonts-sizes-radii-shadows-and-spacing)) |
 | The colour of the logo | The frontend's, which takes the logo through an argument or a blockr option of its own ([What an app's theme sets](#what-an-apps-theme-sets)) |
 | The face, through `font_family`, and its file, through `webfont` | The theme variable `--bk-font-sans`, and the theme's `fonts` ([A theme in R](#a-theme-in-r)) |
 | A selector that scopes the theme to a part of the page | Dropped, since a theme holds for the whole page ([What an app's theme sets](#what-an-apps-theme-sets)) |
@@ -62,7 +62,7 @@ A theme sets values, never parts, so a company's logo, an image, is the frontend
 A theme holds for the whole page, since its rules set `:root`, from which every overlay inherits, while blockr.theme can scope its tokens to a part of the page today, so that two boards on one page look apart.
 React Aria's `UNSAFE_PortalProvider`, which draws overlays into an element of one's choosing, leaves room for a theme of each board later.
 What reads no theme variable keeps its colours under any theme, such as a block's UI that writes its colours as literals ([Colours](Rewrite-1.7.2#colours)).
-An app sets the colours of block categories apart from its theme, through a blockr option of core's, `category_colors` ([Drawing the board](Rewrite-1.1.8#the-blocks-mark-and-the-status-dot)).
+An app sets the colours of block categories apart from its theme, through a blockr option of core's, `category_colors` ([Drawing the board](Rewrite-1.1.8#the-block-icon-and-the-status-dot)).
 
 ### Where an app gives it
 

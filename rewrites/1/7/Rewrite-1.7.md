@@ -26,7 +26,7 @@ So the new blockr.ui takes its look from today's, roughly, and none of its code.
 2. An app that uses core without core's blocks and plugins draws with whatever it likes, and loads no React Aria where nothing draws with blockr.ui's components or with React Aria's, even where it draws with React ([Board actions](Rewrite-1.1.16#roles)).
 3. One copy each of React and of React Aria runs on the page, both blockr.ui's ([UI modules in JS](Rewrite-1.1.7#react)).
 4. Every UI of blockr's packages, core's among them, takes its look from the theme variables under every frontend, its overlays included, and a frontend or an app restyles it by setting those variables alone.
-   The colours of the categories of block classes are the exception, since they are core's ([Drawing the board](Rewrite-1.1.8#the-blocks-mark-and-the-status-dot)), and so are the black and white that must stand out on any colour, such as a modal's backdrop ([The theme variables](Rewrite-1.7.2#what-must-hold)).
+   The colours of the categories of block classes are the exception, since they are core's ([Drawing the board](Rewrite-1.1.8#the-block-icon-and-the-status-dot)), and so are the black and white that must stand out on any colour, such as a modal's backdrop ([The theme variables](Rewrite-1.7.2#what-must-hold)).
 5. What blockr.ui's stylesheet provides other packages is a list that blockr.ui declares and checks, so that only a major release of blockr.ui drops or renames a variable or a font that another package reads ([Building on blockr.ui](Rewrite-1.7.4#what-must-hold)).
 6. Nothing of blockr.ui's is a page global.
 
@@ -34,12 +34,12 @@ So the new blockr.ui takes its look from today's, roughly, and none of its code.
 
 | Today, at `e14e831` | Lines | Where it goes |
 |---|---|---|
-| Design tokens, and the theme and base CSS | 1,223 of CSS | Their values become the defaults of the theme variables: each colour takes the value of today's token with the same job, and the sizes of text, the radii and the shadows take today's values where today's look departs from Tailwind's scales ([The theme variables](Rewrite-1.7.2#the-defaults)). The colours of the categories become core's defaults ([Drawing the board](Rewrite-1.1.8#the-blocks-mark-and-the-status-dot)), and the rules that restyle Bootstrap's elements and Shiny's inputs go ([Building on blockr.ui](Rewrite-1.7.4#today)) |
+| Design tokens, and the theme and base CSS | 1,223 of CSS | Their values become the defaults of the theme variables: each colour takes the value of today's token with the same job, and the sizes of text, the radii and the shadows take today's values where today's look departs from Tailwind's scales ([The theme variables](Rewrite-1.7.2#the-defaults)). The colours of the categories become core's defaults ([Drawing the board](Rewrite-1.1.8#the-block-icon-and-the-status-dot)), and the rules that restyle Bootstrap's elements and Shiny's inputs go ([Building on blockr.ui](Rewrite-1.7.4#today)) |
 | Open Sans, in 8 files for its scripts and styles, with its licence and its faces | 10 files | Carried over, as the default of `--bk-font-sans`, whose faces blockr.ui's stylesheet writes ([The theme variables](Rewrite-1.7.2#the-defaults), [Building on blockr.ui](Rewrite-1.7.4#the-list-of-theme-variables)) |
 | Small icons, such as `plus`, `trash` and `gear`, which `small_icon()` draws in R and `Blockr.icons` offers in JS | 19 icons | Replaced by Lucide's icons, whose stroked lines with round caps are the style of 14 of the 19, and which blockr.ui offers through `@blockr/ui/icons`, from which each package's build bundles the icons that it imports ([The components of blockr.ui](Rewrite-1.7.3#the-icons)) |
 | The design system's article | 1,693 of R Markdown | Written anew for the new kit (Work) |
 | Widgets on `window.Blockr`, such as `Blockr.Select`, `Blockr.textCommit` and `Blockr.gearTray`, with their types and CSS | 4,123 of JS, 2,243 of CSS | Replaced by blockr.ui's components, which block UIs draw with: the select by `ComboBox`, the text field that commits on Enter by `TextField`, the segmented control by `ToggleButtonGroup` and the gear tray, which opens in place under its gear, by `Disclosure` ([UI modules in JS](Rewrite-1.1.7#react)) |
-| R helpers that draw them into Shiny UIs: the gear tray, action menu, dropdown, shortcut hints and block marks | 646 of R | Dropped, since nothing in R draws UI, while the block's mark comes to the client in core's React SDK ([Drawing the board](Rewrite-1.1.8#the-blocks-mark-and-the-status-dot)) |
+| R helpers that draw them into Shiny UIs: the gear tray, action menu, dropdown, shortcut hints and block icons | 646 of R | Dropped, since nothing in R draws UI, while the block icon comes to the client in core's React SDK ([Drawing the board](Rewrite-1.1.8#the-block-icon-and-the-status-dot)) |
 | The table preview, a display for core's `tabular_display()` hook, with its render engine | 916 of R, 94 of JS, 322 of CSS | Dropped, so that core's plain table draws every table output until a package above core offers a richer renderer, which an app names in the blockr option `renderers` ([Drawing the board](Rewrite-1.1.8#renderers)) |
 | Asset dependencies and the package's own files | 423 of R | Replaced by the stylesheet that R puts on every page and the files of blockr.ui's bundle, which load with the first UI that draws with blockr.ui ([Building on blockr.ui](Rewrite-1.7.4)) |
 | Fixes to Shiny's behaviour: the recalculating fade, empty input batches, and the gear tray's input binding | 285 of JS | Dropped, unless the Shiny transport needs one, since no Shiny input or output draws the board |
@@ -58,12 +58,12 @@ They draw their icons from Lucide's set, which blockr.ui offers through an entry
 So a package draws any of Lucide's icons without a change to blockr.ui, and a page loads only those that its packages draw.
 Core keeps its React SDK in two entries, so that a UI that binds its values with core's hooks loads no React Aria ([Building on blockr.ui](Rewrite-1.7.4#the-bundle)).
 The entry `@blockr/core/react` holds the hooks over the hosts, such as `useValue()` and `useOutput()`, and the helpers `reactModule()` and `outputRenderer()` ([UI modules in JS](Rewrite-1.1.7#react)).
-The entry `@blockr/core/components` holds what reads core's own types and draws with blockr.ui's components, such as the block's mark and status dot ([Drawing the board](Rewrite-1.1.8#the-blocks-mark-and-the-status-dot)).
+The entry `@blockr/core/components` holds what reads core's own types and draws with blockr.ui's components, such as the block icon and the status dot ([Drawing the board](Rewrite-1.1.8#the-block-icon-and-the-status-dot)).
 An input of blockr.ui's takes `bound`, an interface that blockr.ui defines and core's `useValue()` returns, so that blockr.ui binds no value itself and core's binding keeps the contract's rules ([The components of blockr.ui](Rewrite-1.7.3#the-interface-bound)).
 The components of core's React SDK on `js-state` move to blockr.ui, and so do the parts of React Aria in core's vendor file and core's Tailwind theme (Today).
 
 Everything that the kit holds is general-purpose, so that any page could draw with it: a component knows no block, and no theme variable names a status.
-What blockr's packages share beyond the kit, such as the block's mark, is core's.
+What blockr's packages share beyond the kit, such as the block icon, is core's.
 
 Everything that core draws but the UIs of its board options stays a default that an app may swap: its renderers through the blockr option `renderers` ([Drawing the board](Rewrite-1.1.8#renderers)), its frontend and plugins as any other ([Plugins](Rewrite-1.1.12#the-frontend)), its menu of board actions through `board_action_menu`, and the board actions that play its roles through `board_actions` ([Board actions](Rewrite-1.1.16#roles)).
 So an app that swaps all of them for UIs drawn with another kit, and shows no other package's UI, never loads core's UIs, which draw with blockr.ui's components ([Building on blockr.ui](Rewrite-1.7.4#the-bundle)).
@@ -78,7 +78,7 @@ So the classes of the palette in React Aria's starter kit, such as its button's 
 Which theme variables there are, what each is for and their defaults belong to [The theme variables](Rewrite-1.7.2).
 
 The theme variables do general jobs, such as `destructive` and `success`, and none is named after something of core's.
-Core maps each status of a block onto a job, as `failed` onto `destructive`, and holds the colours of the categories of block classes itself, outside every theme, which an app sets through a blockr option ([Drawing the board](Rewrite-1.1.8#the-blocks-mark-and-the-status-dot)).
+Core maps each status of a block onto a job, as `failed` onto `destructive`, and holds the colours of the categories of block classes itself, outside every theme, which an app sets through a blockr option ([Drawing the board](Rewrite-1.1.8#the-block-icon-and-the-status-dot)).
 So a new status or category is a change to core alone.
 
 ### Building on blockr.ui
