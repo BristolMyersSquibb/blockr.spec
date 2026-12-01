@@ -197,7 +197,7 @@ None.
 - The icons of `inputs/icons.tsx`, `Chevron`, `ChevronRight`, `Tick`, `Dash`, `Cross` and `Magnifier`, and the grip of `DragButton` in `dnd/dnd.tsx` give way to Lucide's `ChevronDown`, `ChevronRight`, `Check`, `Minus`, `X`, `Search` and `GripVertical`, as the starter kit's select draws `ChevronDown`, its checkbox `Check` and `Minus`, and its menu `Check` and `ChevronRight`.
   The icons that core's components draw by hand elsewhere give way to the starter kit's as well.
   The chevrons of the number field's steppers become `ChevronUp` and `ChevronDown`, and those that page the calendar `ChevronLeft` and `ChevronRight`.
-  The calendar on the date picker's button becomes `Calendar`, the marks of the dialog that asks `CircleExclamationPoint` and `Info`, and the meter's warning `TriangleExclamationPoint`.
+  The calendar on the date picker's button becomes `Calendar`, the icons of the dialog that asks `CircleExclamationPoint` and `Info`, and the meter's warning `TriangleExclamationPoint`.
   The table's sort arrow becomes `ArrowUp`, and the markers of the disclosure and the tree `ChevronRight` ([blockr.ui#125](https://github.com/BristolMyersSquibb/blockr.ui/pull/125)).
 - The package `lucide` holds each icon as data of its type `IconNode`, a list of SVG elements with their attributes, while `lucide-react` wraps each in a component of its own.
   The entry `@blockr/ui/icons` re-exports the icons of `lucide`, their aliases and the type `IconNode`, but neither `icons`, the object that holds all of them, nor the functions of `lucide`, such as `createIcons()`.

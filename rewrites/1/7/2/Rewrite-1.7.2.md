@@ -77,9 +77,9 @@ A UI reads the colour whose use it shares:
 | `--bk-color-secondary`, `--bk-color-secondary-foreground` | A filled control of lower emphasis, and its text |
 | `--bk-color-muted`, `--bk-color-muted-foreground` | A quiet fill inside a surface, such as a tag or a block of code, and secondary text, such as a hint, a placeholder, a count or a block's summary |
 | `--bk-color-accent`, `--bk-color-accent-foreground` | A row or a button that is hovered, pressed or focused from the keyboard, and its text |
-| `--bk-color-destructive`, `--bk-color-destructive-foreground`, `--bk-color-destructive-text` | An error and what removes: the mark of an error, the edge of an invalid field, the destructive button, and the tints of an error's banner, pill and toast and of the row of a menu that removes; the text on the destructive button; and the text of an error and of that row |
-| `--bk-color-warning`, `--bk-color-warning-foreground`, `--bk-color-warning-text` | A warning: its mark and the tints of its banner, pill and toast; the text on a fill of it; and its text |
-| `--bk-color-success`, `--bk-color-success-foreground`, `--bk-color-success-text` | A success: its mark, such as the status dot of a block that is `ready` ([Drawing the board](Rewrite-1.1.8#the-block-icon-and-the-status-dot)), and its tints; the text on a fill of it; and its text |
+| `--bk-color-destructive`, `--bk-color-destructive-foreground`, `--bk-color-destructive-text` | An error and what removes: the icon or dot of an error, the edge of an invalid field, the destructive button, and the tints of an error's banner, pill and toast and of the row of a menu that removes; the text on the destructive button; and the text of an error and of that row |
+| `--bk-color-warning`, `--bk-color-warning-foreground`, `--bk-color-warning-text` | A warning: its icon or dot and the tints of its banner, pill and toast; the text on a fill of it; and its text |
+| `--bk-color-success`, `--bk-color-success-foreground`, `--bk-color-success-text` | A success: its icon or dot, such as the status dot of a block that is `ready` ([Drawing the board](Rewrite-1.1.8#the-block-icon-and-the-status-dot)), and its tints; the text on a fill of it; and its text |
 | `--bk-color-border` | Outlines and dividers: the edge of a card or an overlay, the rules of a table, a menu's divider and a slider's track |
 | `--bk-color-input` | The edge of a field, such as a text, number, search or token field, a select, a combo box, a date field or picker, or a colour field, and the outline of a checkbox, a radio button, a switch or a drop zone |
 | `--bk-color-ring` | The focus ring |
@@ -91,13 +91,13 @@ So blockr.ui adds the two as shadcn/ui's documentation adds a colour, with its `
 
 The colours `primary`, `destructive`, `warning` and `success` do the same jobs, so each comes with the same three variables:
 
-1. The colour itself gives the mark, the edge and the fill, and the tints of a banner, a pill and a toast, which come from it through the opacity modifier, as `bg-warning/10`.
+1. The colour itself gives the icon or dot, the edge and the fill, and the tints of a banner, a pill and a toast, which come from it through the opacity modifier, as `bg-warning/10`.
 2. Its `-foreground` gives the text on a fill of the colour, as on the destructive button.
 3. Its `-text` gives text in the colour, on any surface and on the colour's own tints, as an error's message does.
 
 One colour cannot do all three in both modes.
 White text on the red of the destructive button reaches 4.8:1 in light mode, but 2.8:1 on the red of dark mode, `#f87171`.
-In light mode, the shade of a mark is too light for text on its own tint, and so are some of today's texts: red-600 reaches 4.0:1 there, and today's amber text, amber-700, 4.3:1.
+In light mode, the shade of an icon or a dot is too light for text on its own tint, and so are some of today's texts: red-600 reaches 4.0:1 there, and today's amber text, amber-700, 4.3:1.
 Today's blockr.ui names a text apart from a fill and a border for each state for the same reason ([blockr-tokens.css#L14-L15](https://github.com/BristolMyersSquibb/blockr.ui/blob/e14e8310481e98b156871bf96669b41cb88c8435/inst/assets/css/blockr-tokens.css#L14-L15)).
 A state that nothing of blockr's fills yet, such as a warning, still has its `-foreground`, so that a block's UI can draw every state in each of the three ways.
 
