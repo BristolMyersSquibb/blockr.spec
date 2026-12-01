@@ -9,7 +9,7 @@ How R calls Connect behind the same operations is [The Connect backend](Rewrite-
 
 1. The plugin reaches every backend through the storage API alone, whose client in the browser sends each operation to a service or to R, so that the controls and the dialogs know no backend.
 2. A service speaks the storage API from its description alone, in any language, and keeps a database, S3 or other storage behind it, with that storage's own credentials, such as a database's password, out of the browser.
-3. A service needs only the nine operations that every backend gives, and may leave out sharing, the five operations `access`, `set_access`, `share`, `unshare` and `find_users`, as the folder backend does, while on Connect the plugin shares records and sets who may open them, as today.
+3. A service needs only the nine operations that every backend gives, and may leave out sharing, the six operations `access`, `set_access`, `share`, `unshare`, `find_users` and `find_groups`, as the folder backend does, while on Connect the plugin shares records and sets who may open them, as today, and who may also save to them.
 4. No call to a service goes through R, while R serves the API itself on pins, on Connect with the visitor's key or on a pins folder, for demos, examples and an easy setup ([Record storage as a plugin](Rewrite-1.6#what-must-hold), condition 2).
 5. Creating a record under a key that another record of its owner holds fails, so that a first save never adds a version to another record ([Record storage as a plugin](Rewrite-1.6#what-must-hold), condition 4).
 6. A service learns who the user is from the sign-in that it shares with the app, through the browser's cookies, and on Connect from the header that Connect passes an API on the app's server, so that neither R nor the plugin holds a credential of it, while the API fixes only what the plugin needs to know: who the user is, or that nobody is signed in.
@@ -57,11 +57,11 @@ The dialog fetches every record at once and searches and pages them in R, matchi
 
 ### The operations
 
-Every backend gives the first nine, the four of them that change records where its capability `saving` says so, and the last five where its capabilities say so.
+Every backend gives the first nine, the four of them that change records where its capability `saving` says so, and the last six where its capabilities say so.
 
 | Operation | Args | Reply | Fails with |
 |---|---|---|---|
-| `capabilities` | None | `{ api, saving, versioning, sharing, visibility, user_discovery }`, where `api` is the version of the storage API that the backend speaks, `1`, and the rest are flags | |
+| `capabilities` | None | `{ api, saving, versioning, sharing, visibility, user_discovery, group_discovery }`, where `api` is the version of the storage API that the backend speaks, `1`, and the rest are flags | |
 | `user` | None | `{ owner, name }` of the user whom the backend knows, where `owner` names the user as an owner of records | `unauthorized` |
 | `list_records` | None | `{ records }`, each `{ owner, key, saved, writable }`, every record that the user may open, the user's own and those shared with them, the latest save first, where `writable` says whether the user may add versions to the record | |
 | `record_versions` | `{ owner, key }` | `{ versions }`, each `{ version, saved }`, the latest first | `not_found` |
@@ -70,22 +70,28 @@ Every backend gives the first nine, the four of them that change records where i
 | `add_version` | `{ owner, key, board }` | `{ version, saved }` | `not_found`, `forbidden` |
 | `delete_version` | `{ owner, key, version }` | `{}` | `not_found`, `forbidden` |
 | `delete_record` | `{ owner, key }` | `{}` | `not_found`, `forbidden` |
-| `access` | `{ owner, key }` | `{ access, shares }`, where `access` is `acl`, `logged_in` or `all`, and each share is `{ principal, name }`, a user or a group that may open the record | `not_found` |
+| `access` | `{ owner, key }` | `{ access, shares }`, where `access` is `acl`, `logged_in` or `all`, and each share is `{ principal, name, group, writable }`, a user, or a group where `group` holds, that may open the record, and that may also add versions to it where `writable` holds | `not_found` |
 | `set_access` | `{ owner, key, access }` | `{}` | `not_found`, `forbidden` |
-| `share` | `{ owner, key, principal }` | `{}` | `not_found`, `forbidden` |
+| `share` | `{ owner, key, principal, group, writable }` | `{}` | `not_found`, `forbidden` |
 | `unshare` | `{ owner, key, principal }` | `{}` | `not_found`, `forbidden` |
 | `find_users` | `{ query }` | `{ users }`, each `{ principal, name, email, username }`, the users whose name starts with `query` | |
+| `find_groups` | `{ query }` | `{ groups }`, each `{ principal, name }`, the groups whose name starts with `query` | |
 
 - The capability `saving` gives `create_record`, `add_version`, `delete_version` and `delete_record`, which a backend may withhold from a user who may only open records, as Connect withholds them from a viewer ([The Connect backend](Rewrite-1.6.2#what-a-visitors-role-allows)), and where it is false, the controls save a download in place of a record ([The controls and dialogs](Rewrite-1.6.3#without-a-backend)).
 - The capability `visibility` gives `access` and `set_access`, `sharing` gives `share` and `unshare`, and `user_discovery` gives `find_users`, as today's flags give their generics.
+  The capability `group_discovery` gives `find_groups`, which today's stack lacks, so that a backend without groups leaves them out.
   The flags `tags` and `metadata` go, since no operation needs them (notes).
 - An access of `acl` lets only the owner and the users and groups that `shares` lists open the record, `logged_in` every user who is signed in, and `all` everyone, as Connect's access types do, while the dialog's Private is `acl` with no shares, as today's is ([R/server.R#L980-L1000](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/server.R#L980-L1000)).
-- A share's `principal` names a user or a group, and on Connect the shares hold every user and group of a content item's permissions, its collaborators included, so that the dialog never calls Private a record that others can open ([The Connect backend](Rewrite-1.6.2#sharing)).
-  So `unshare` takes either, while `share` takes a user that `find_users` gives, as the dialog's Share picks one.
+- A share's `principal` names a user or a group, which its `group` tells apart, and on Connect the shares hold every user and group of a content item's permissions, its collaborators included, so that the dialog never calls Private a record that others can open ([The Connect backend](Rewrite-1.6.2#sharing)).
+  So `share` takes either, a user that `find_users` gives or a group that `find_groups` gives, as the dialog's search picks one, and `unshare` takes either from the shares that `access` gives.
+- A group's members open a record that is shared with the group, and add versions to it where the share is `writable`, so that a member who joins later needs no share of their own.
 - The operation `delete_version` refuses with `invalid` to delete the record's latest version, the one that `read_version` reads where the args name none, since Connect deletes no bundle while the content item serves it (notes).
   So a record always has a latest version, and `delete_record` deletes the record with every version.
-- A record's `writable` holds where the user may add versions to it: on each of the user's own records, and, on Connect, on one whose owner made the user a collaborator in Connect's own settings, while a user whom the dialog's Share adds may only open the record ([The Connect backend](Rewrite-1.6.2#sharing)).
+- A record's `writable` holds where the user may add versions to it: on each of the user's own records, and on one that is shared with the user `writable`, directly or through a group, which on Connect makes the user a collaborator ([The Connect backend](Rewrite-1.6.2#sharing)).
   What Save does with it is [The controls and dialogs](Rewrite-1.6.3#saving)'s.
+- The operation `share` adds a share, or sets `writable` on the share that the principal holds already, so that the dialog changes whether a user may save without removing the share.
+  Every backend that gives `sharing` takes `writable`, so no capability turns it off: Connect makes such a user a collaborator, and a service stores `writable` with the share.
+  Whether that user can then save is for the user's own `saving` and `writable` to say, as on Connect, where it rests on the user's role ([The Connect backend](Rewrite-1.6.2#sharing)).
 - A user that `find_users` gives carries `email` and `username` where the backend has them, so that the dialog tells two users of one name apart, as today's search shows the email, or else the username, under the name ([R/server.R#L1069-L1070](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/server.R#L1069-L1070)).
 - A time is a string in ISO 8601, with its time zone.
 - A board in the args or a reply, as `board` is, is the JSON board itself, a JSON object, rather than a string that holds its text.
@@ -161,7 +167,7 @@ Every backend gives the first nine, the four of them that change records where i
 
 ### Serving the API from R
 
-- R serves the storage API itself on pins, through today's methods of the rack generics for pins boards: on Connect, on a board with the visitor's key ([The Connect backend](Rewrite-1.6.2)), or on a pins folder, the folder backend (below).
+- R serves the storage API itself on pins: on Connect through Connect's API with the visitor's key, writing and reading the pins itself ([The Connect backend](Rewrite-1.6.2#records-as-pins)), or on a pins folder, the folder backend, through today's methods of the rack generics for pins boards (below).
 - Each operation is one of the plugin's requests, named after the operation, which the plugin's method of `plugin_requests()` gives beside `backend` ([Plugins](Rewrite-1.1.12#a-plugins-requests)), so that R needs no URL of its own for the API (notes).
   Its args are the operation's, but for `board`, which goes in the request's body, and its reply is the JSON that a service replies with, `{ error }` included, which the client of the storage API reads as it reads a service's (above).
   The reply of `read_version` goes in the reply's body, through `new_reply_body()`, since it holds a board.
@@ -185,6 +191,7 @@ None.
 <details><summary>Notes for implementers</summary>
 
 The operations take what the controls and the dialogs use from today's generics: the records (`rack_list()`), a record's versions (`rack_info()`), reading a version (`rack_download()`), creating a record and adding a version (`rack_create()`, `rack_append()` and `rack_upload()`), deleting a version or a record (`rack_delete()` and `rack_purge()`), the capabilities (`rack_capabilities()`), and the access type, the shares and the search of users (`rack_acl()`, `rack_set_acl()`, `rack_share()`, `rack_unshare()`, `rack_shares()` and `rack_find_users()`).
+Two parts of sharing have no generic today and are new: `writable` on a share, which today only Connect's own settings set, as a collaborator, and the search of groups, `find_groups`, since today's sharing adds no group and names one only by its GUID.
 Whether a key is taken (`rack_exists()`) becomes the failure `key_taken` of `create_record`, so that no other save can take the key between the check and the create.
 Today's `rack_rename()`, `rack_name()`, `rack_tags()` and `rack_set_tags()` go, since no control uses them once the plugin sets no board's name, and so does the `draft` of `rack_create()` and `rack_records()`, since drafts leave the backend ([Drafts in the browser](Rewrite-1.6.4)).
 So does `rack_content_hash()`, since the plugin tells a changed board itself.
