@@ -14,7 +14,7 @@ Conditions 2 and 7 rest on this page and on [The DAG's state, commands and place
 1. The DAG draws every node, link and stack from the board and from its state alone, and follows `store.subscribe()`, so that every change shows at once, whoever makes it.
    The nodes that the user drags are the exception: they follow the pointer until the drag ends.
 2. Every menu that the DAG opens offers what every menu of the same object offers, and every gesture that changes the board runs a board action or a command, as one step.
-3. A node's mark and status dot show the same colours as the dock's card shows for the same block.
+3. A node's block icon and status dot show the same colours as the dock's card shows for the same block.
 4. What today's DAG lets a user do carries over, but for what [Client-drawn DAG](Rewrite-1.3#today) drops: zoom, pan and fit, dragging blocks, selecting by a click and by a rectangle, drawing a link by dragging, dropping a link on the canvas to add a block, a link's label on hover, collapsing and expanding stacks, the menus, the toolbar, search and the outline, copy, cut and paste, and the keys.
 5. The DAG's keys act only while the keyboard's focus is within the DAG, and never while the user types in a field.
 6. Under the board lock, the DAG offers no control that adds, removes or renames a block or a stack, links two blocks, or changes which stack a block is in.
@@ -46,29 +46,29 @@ As the drag ends, the DAG runs `blockr.graph-change_position` once, so that a dr
 
 Each block is a node:
 
-- Its mark is core's, 32 px across: the icon of its class's entry in the block registry on a tint of its category's colour, which core holds ([Drawing the board](Rewrite-1.1.8#the-blocks-mark-and-the-status-dot)).
-  The block's name shows below the mark, as today.
-- The status dot is core's, on the mark's upper right corner, as on the dock's card ([Block cards in the dock](Rewrite-1.2.7#the-status-dot)).
-  It is filled or a ring, in the theme variable that core maps the block's status onto, with its tooltip, from the block's status and the notifications that concern the block ([Drawing the board](Rewrite-1.1.8#the-blocks-mark-and-the-status-dot)).
+- Its block icon is core's, 32 px across: the icon of its class's entry in the block registry on a tint of its category's colour, which core holds ([Drawing the board](Rewrite-1.1.8#the-block-icon-and-the-status-dot)).
+  The block's name shows below the block icon, as today.
+- The status dot is core's, on the block icon's upper right corner, as on the dock's card ([Block cards in the dock](Rewrite-1.2.7#the-status-dot)).
+  It is filled or a ring, in the theme variable that core maps the block's status onto, with its tooltip, from the block's status and the notifications that concern the block ([Drawing the board](Rewrite-1.1.8#the-block-icon-and-the-status-dot)).
   So the dot reads `failed` where an error about the block's output concerns the block, as the card's dot does.
   It follows `scheduler.subscribe()` and the notifications of `CoreApi`, and the DAG demands no block for it ([Evaluation in the client](Rewrite-1.1.10#demand)).
 - It has a handle for each data input of its class, named after the input, and one handle for its result.
   A variadic block, which takes any number of links, has a handle for each link into it instead, labelled with the link's name where it has one, as `b2` in `rbind(a, b2 = b)`, or else with its place, and a placeholder handle for its next place.
-  A handle sits on the side of the mark that faces the block at the other end of its link, and moves as either block moves, so that the link stays short (Links).
+  A handle sits on the side of the block icon that faces the block at the other end of its link, and moves as either block moves, so that the link stays short (Links).
   A handle with several links, as a result often has, shows on each side that one of them uses, and several handles on one side spread along it, those of a variadic block in the order of their links.
-  A handle that no link uses, a variadic block's placeholder among them, sits on the side that the layout's direction gives, as today's ports do: from top to bottom, an input on top of the mark and the result below it, and from left to right, an input on the mark's left and the result on its right.
+  A handle that no link uses, a variadic block's placeholder among them, sits on the side that the layout's direction gives, as today's ports do: from top to bottom, an input on top of the block icon and the result below it, and from left to right, an input on the block icon's left and the result on its right.
   A handle on the bottom sits below the block's name, so that no link crosses the name.
   While the pointer is over a handle, the handle grows and takes the colour of the theme variable `primary`, the link that feeds it shows as it does while the pointer is over the link (Links), and after a moment blockr.ui's `Tooltip` names the input, as `data`, with its source where a link feeds it, as `data, from Filter`, or "Next input" on a variadic block's placeholder.
   A handle takes the pointer only within its own size and a small margin around it, never over the node's body, so that a press on the node lands on the node, and a press on a handle is one that the user saw coming.
 
-A node's box is its mark, and the block's name hangs below the box, as G6 draws today's label outside the node.
+A node's box is its block icon, and the block's name hangs below the box, as G6 draws today's label outside the node.
 React Flow places the node at the block's position in the DAG's state ([The DAG's state, commands and placement](Rewrite-1.3.1#the-state)).
 For a node in a stack, the DAG gives React Flow that position relative to the stack's group node, as React Flow takes the position of a node with a `parentId` ([sub flows](https://reactflow.dev/learn/layouting/sub-flows)).
 
 ### Links
 
 Each link is an edge from the result of the block that it comes from into the handle of the input that it feeds, or into its own handle on a variadic block.
-It leaves the mark of the block that it comes from and enters the mark of the block that it feeds on the sides that face each other, so that it stays short wherever the user moves either block (Nodes).
+It leaves the block icon of the block that it comes from and enters the block icon of the block that it feeds on the sides that face each other, so that it stays short wherever the user moves either block (Nodes).
 So where block `b` reads from block `a` and the user drags `b` above `a`, the link leaves the top of `a` and enters the bottom of `b`.
 Today's link would loop around both blocks there.
 It is a curve with an arrow at its end, as today's.
@@ -225,10 +225,10 @@ Under the board lock, it says only "No blocks yet.", since the lock leaves nothi
 
 ### Its look
 
-The DAG takes its colours from the theme variables for surfaces, text and borders, from which it sets React Flow's own styles ([Building on blockr.ui](Rewrite-1.7.4#the-list-of-theme-variables)), while its nodes draw core's mark and status dot ([Drawing the board](Rewrite-1.1.8#the-blocks-mark-and-the-status-dot)).
+The DAG takes its colours from the theme variables for surfaces, text and borders, from which it sets React Flow's own styles ([Building on blockr.ui](Rewrite-1.7.4#the-list-of-theme-variables)), while its nodes draw core's block icon and status dot ([Drawing the board](Rewrite-1.1.8#the-block-icon-and-the-status-dot)).
 It follows the mode that core's board option `dark_mode` switches the page to.
 It draws its own controls, such as the toolbar's buttons, the search field and the outline, and its tooltips with blockr.ui's components wherever blockr.ui has one, as every UI of blockr's packages does ([State in JS](Rewrite-1#what-must-hold), [UI modules in JS](Rewrite-1.1.7#react)).
-It draws the block's mark and status dot itself, until core's React SDK offers them ([Drawing the board](Rewrite-1.1.8#the-blocks-mark-and-the-status-dot)).
+It draws the block icon and the status dot itself, until core's React SDK offers them ([Drawing the board](Rewrite-1.1.8#the-block-icon-and-the-status-dot)).
 Core draws its menus and quick actions, with blockr.ui's components, in blockr.ui's look ([Board actions](Rewrite-1.1.16#what-a-frontend-gives)).
 The canvas keeps React Flow's link to its website in a corner, as React Flow asks of those who do not subscribe to React Flow Pro (notes).
 

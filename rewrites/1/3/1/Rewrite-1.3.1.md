@@ -223,7 +223,7 @@ Then each strategy fits in what the step adds:
   So an inserted block moves to the nearest free spot, and a paste keeps the arrangement that its blocks were copied in.
 - Neither pushes every block downstream of an inserted block on by one gap, as today's DAG does.
 - The gaps are those of today's presets, 50 px when compact, 70 px when normal and 100 px when loose, between two nodes and between two ranks alike ([R/layout.R#L66-L76](https://github.com/BristolMyersSquibb/blockr.dag/blob/898a097ab404db92901c23efd52d6422e43ce4dc/R/layout.R#L66-L76)).
-- A strategy works from a node's nominal size, its mark with room for its label, rather than from what the page measures, since `afterStep` reads nothing on the page (notes).
+- A strategy works from a node's nominal size, its block icon with room for its label, rather than from what the page measures, since `afterStep` reads nothing on the page (notes).
 
 ### Laying the board out again
 
@@ -330,7 +330,7 @@ None.
 
 <details><summary>Notes for implementers</summary>
 
-The nominal size of a node is to settle in the issue that builds the strategies: the mark is 32 px across, as today's node is, and the label below it needs a width from its length, such as the width that the label's font gives its characters, capped where today's labels break.
+The nominal size of a node is to settle in the issue that builds the strategies: the block icon is 32 px across, as today's node is, and the label below it needs a width from its length, such as the width that the label's font gives its characters, capped where today's labels break.
 
 VPSC finds, along one axis, the places nearest the nodes' targets, each weighted, under constraints that each keep one node at least a given distance after another, and solves that exactly (Dwyer, Marriott and Stuckey, "Fast Node Overlap Removal", Graph Drawing 2005).
 WebCola 3.4.0 (MIT) ships it as `Variable`, `Constraint` and `Solver`, in 554 lines of TypeScript, which the DAG can import or copy ([src/vpsc.ts#L345](https://github.com/tgdwyer/WebCola/blob/39539f2dccb04cb321fa9e2ee9532f9e1a9b456d/src/vpsc.ts#L345)).

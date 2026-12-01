@@ -7,7 +7,7 @@ It shapes the issues of [UI kit and design system for the client](Rewrite-1.7#wo
 The issues that declare the list of theme variables, switch core, split its React SDK, draw the icons of core, the dock and the assistant, and write the design system's article rely on it too: [blockr.ui#110](https://github.com/BristolMyersSquibb/blockr.ui/issues/110), [blockr.core#866](https://github.com/BristolMyersSquibb/blockr.core/issues/866), [blockr.core#869](https://github.com/BristolMyersSquibb/blockr.core/issues/869), [blockr.core#871](https://github.com/BristolMyersSquibb/blockr.core/issues/871), [blockr.dock#674](https://github.com/BristolMyersSquibb/blockr.dock/issues/674), [blockr.assistant#320](https://github.com/BristolMyersSquibb/blockr.assistant/issues/320) and [blockr.ui#116](https://github.com/BristolMyersSquibb/blockr.ui/issues/116).
 How a package builds against the components and how they load belong to [Building on blockr.ui](Rewrite-1.7.4), and the jobs that they draw with belong to [The theme variables](Rewrite-1.7.2).
 The binding's rules, core's `useValue()` and where overlays open belong to [UI modules in JS](Rewrite-1.1.7).
-The block's mark and status dot, which read core's statuses and categories, belong to [Drawing the board](Rewrite-1.1.8#the-blocks-mark-and-the-status-dot).
+The block icon and the status dot, which read core's statuses and categories, belong to [Drawing the board](Rewrite-1.1.8#the-block-icon-and-the-status-dot).
 
 ## What must hold
 
@@ -71,7 +71,7 @@ Core keeps what binds a value or reads core's own types, in three entries of its
 
 - Its hooks, and the helpers `reactModule()` and `outputRenderer()`, in `@blockr/core/react` ([UI modules in JS](Rewrite-1.1.7#react)).
 - The function `controls()`, which draws bound inputs for a module written without React, in `@blockr/core/controls`.
-- The component `NotificationList`, which draws core's notifications, and the block's mark and status dot, in `@blockr/core/components` ([Drawing the board](Rewrite-1.1.8#the-blocks-mark-and-the-status-dot)).
+- The component `NotificationList`, which draws core's notifications, and the block icon and status dot, in `@blockr/core/components` ([Drawing the board](Rewrite-1.1.8#the-block-icon-and-the-status-dot)).
 
 The last two draw with blockr.ui's components.
 The first imports nothing of blockr.ui, so that a UI that binds its values with core's hooks and draws with another kit loads no React Aria ([Building on blockr.ui](Rewrite-1.7.4#the-bundle)).

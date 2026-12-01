@@ -2,7 +2,7 @@
 Status: settled on 2026-11-12. Design for [Client-drawn dock](Rewrite-1.2).
 
 One of the design pages of the client-drawn dock ([Client-drawn dock](Rewrite-1.2)): the card that the dock draws in a block's panel.
-It covers the card's header, after [blockr#492](https://github.com/orgs/BristolMyersSquibb/discussions/492), with the block's mark, status, name, toggles, padlock and menu.
+It covers the card's header, after [blockr#492](https://github.com/orgs/BristolMyersSquibb/discussions/492), with the block icon, status, name, toggles, padlock and menu.
 It also covers the card's sections, which show as the dock's state says ([The dock's state](Rewrite-1.2.1#card-sections)), the look of the output by the block's status, the notifications that [Notifications, logging and tracing](Rewrite-1.1.14) has a card show, compact headers, which block has focus, what the dock demands for its cards, the padlock that sets the block's lock, and the card on a locked board.
 It builds on [Drawing the board](Rewrite-1.1.8#what-core-gives-plugins), through which core mounts the block's UI and output in the card.
 It shapes the card ([blockr.dock#578](https://github.com/BristolMyersSquibb/blockr.dock/issues/578)), its status and notifications ([blockr.dock#579](https://github.com/BristolMyersSquibb/blockr.dock/issues/579)), the toasts of the notifications that no card shows ([blockr.dock#580](https://github.com/BristolMyersSquibb/blockr.dock/issues/580)), the dock's demand, which drawing a view makes ([blockr.dock#577](https://github.com/BristolMyersSquibb/blockr.dock/issues/577)), what the dock sets as on screen ([blockr.dock#599](https://github.com/BristolMyersSquibb/blockr.dock/issues/599)), and showing on the card what a plugin raises about the block ([blockr.dock#637](https://github.com/BristolMyersSquibb/blockr.dock/issues/637)).
@@ -15,7 +15,7 @@ Condition 4 of [Client-drawn dock](Rewrite-1.2#what-must-hold) rests on this pag
 1. The dock draws everything of a card but the block's UI and output, which core mounts in it, so that every block class draws in the dock with no code for the dock ([Drawing the board](Rewrite-1.1.8#what-must-hold)).
 2. The header has a one-click toggle for the block's inputs and one for its output, drawn alike, and a block whose UI draws nothing gets no toggle for its inputs, as [blockr#492](https://github.com/orgs/BristolMyersSquibb/discussions/492) asks.
 3. A card's sections show as the dock's state says, and the card changes them only through a command, so that saving, undo and other plugins see each change ([The dock's state](Rewrite-1.2.1#commands)).
-4. The card's status dot shows each of the block's statuses, drawn as core's status dot draws them ([Drawing the board](Rewrite-1.1.8#the-blocks-mark-and-the-status-dot)), and draws from the block's status and its notifications alone, so that the DAG's badge can show the same status for the same block.
+4. The card's status dot shows each of the block's statuses, drawn as core's status dot draws them ([Drawing the board](Rewrite-1.1.8#the-block-icon-and-the-status-dot)), and draws from the block's status and its notifications alone, so that the DAG's badge can show the same status for the same block.
 5. A block's notifications show on its card, each once, of the severities that the board option `show_conditions` names, from when core raises them until core withdraws them.
 6. Under the board lock, the card draws no control for what a lock fixes, and it mounts the UI only of a block that the board lock leaves open ([Locked boards and the properties of blocks](Rewrite-1.1.11#three-locks)).
 7. The dock demands the blocks whose cards are on screen, and no other block.
@@ -24,14 +24,14 @@ Condition 4 of [Client-drawn dock](Rewrite-1.2#what-must-hold) rests on this pag
 ## Today
 
 The dock's `edit_block` plugin draws each card in R, and the dock inserts it into an offcanvas, from which it moves the card into the block's panel and back ([R/block-ui.R#L28-L64](https://github.com/BristolMyersSquibb/blockr.dock/blob/655e323c990649818627ff0ba216717396e00d5c/R/block-ui.R#L28-L64), [R/block-ui.R#L259-L295](https://github.com/BristolMyersSquibb/blockr.dock/blob/655e323c990649818627ff0ba216717396e00d5c/R/block-ui.R#L259-L295)).
-The header holds the block's mark with the status dot on it, the name, the preview's eye and the "…" menu, whose first row toggles the controls ([R/plugin-block.R#L1-L36](https://github.com/BristolMyersSquibb/blockr.dock/blob/655e323c990649818627ff0ba216717396e00d5c/R/plugin-block.R#L1-L36)).
+The header holds the block icon with the status dot on it, the name, the preview's eye and the "…" menu, whose first row toggles the controls ([R/plugin-block.R#L1-L36](https://github.com/BristolMyersSquibb/blockr.dock/blob/655e323c990649818627ff0ba216717396e00d5c/R/plugin-block.R#L1-L36)).
 Errors show above the sections, and warnings and messages fold under the preview behind their count, as "2 issues" ([R/plugin-block.R#L258-L288](https://github.com/BristolMyersSquibb/blockr.dock/blob/655e323c990649818627ff0ba216717396e00d5c/R/plugin-block.R#L258-L288)).
 Core clears the output of a block that is not `ready` ([R/block-server.R#L64-L66](https://github.com/BristolMyersSquibb/blockr.core/blob/da3fcb499549043d02d0300e05c7161f528c8729/R/block-server.R#L64-L66)), and Shiny fades an output to 30% opacity while it recalculates ([R/board-server.R#L136-L141](https://github.com/BristolMyersSquibb/blockr.dock/blob/655e323c990649818627ff0ba216717396e00d5c/R/board-server.R#L136-L141)).
 
 | Today, at `655e323` | Where it goes |
 |---|---|
 | The card's frame: `block_ui()`, `insert_block_ui()` and `remove_block_ui()` for the dock board, the offcanvas that parks each card, and `show-block.js`, which moves a card into its panel | Replaced by the card that the dock draws in React in each block's panel, so that nothing parks or moves a card ([The card](#the-card)) |
-| The mark, `block_card_mark()`, which draws blockr.ui's `block_mark()` at 32px with the block's type and package as its tooltip | Carried over as core's mark, from the block registry's entry ([The header](#the-header)) |
+| The block icon, `block_card_mark()`, which draws blockr.ui's `block_mark()` at 32px with the block's type and package as its tooltip | Carried over as core's block icon, from the block registry's entry ([The header](#the-header)) |
 | The status dot, `block_status_dot()`, drawn by the spec that `block_status_badge()` gives the card and blockr.dag's node badge, and the notes of a `waiting` and an `unset` block | Carried over into core's React SDK, whose dot the card draws, from `scheduler.status()`, with `invalid` in place of `unset`, and with a dot for `ready` and `unevaluated` too ([The status dot](#the-status-dot), [The output](#the-output)) |
 | The name, `block_card_title()`, which `block-rename.js` renames in place | Carried over, renaming through `blockr.core-rename_block` ([The header](#the-header)) |
 | The toggles, `block_card_toggles()` and `section-toggle.js`: the preview's eye, and the control that a `ctrl_block` plugin adds | The eye carried over, with the Controls toggle beside it, after [blockr#492](https://github.com/orgs/BristolMyersSquibb/discussions/492), while the control goes with `ctrl_block` ([Plugins](Rewrite-1.1.12#today)) |
@@ -63,13 +63,13 @@ The card follows the board through `store.subscribe()`, so a removed block's car
 
 The header is one row, as the design system's "Dock header" has it ([design-system.Rmd#L337-L346](https://github.com/BristolMyersSquibb/blockr.ui/blob/e14e8310481e98b156871bf96669b41cb88c8435/vignettes/articles/design-system.Rmd#L337-L346)):
 
-1. The block's mark, a 32px square in the colour of the block's category with the block's icon, carrying the status dot ([The status dot](#the-status-dot)).
+1. The block icon, a 32px square in the colour of the block's category with the icon of the block's class, carrying the status dot ([The status dot](#the-status-dot)).
 2. The block's name, at 16px, which wraps to a second line and is cut after it.
 3. The Controls toggle, the Preview toggle and the padlock, in that order.
 4. The "…" button, which opens the block's menu ([The menu](#the-menu)).
 
-The mark takes its icon and category from the entry of the block's class in the block registry, which `core.blockRegistry()` gives by the block's registry id ([Block classes in R](Rewrite-1.1.5#registration)).
-The card draws core's mark, which takes the category's colour from core, so that the DAG's nodes draw the same colours ([Drawing the board](Rewrite-1.1.8#the-blocks-mark-and-the-status-dot)).
+The block icon takes the icon and the category of the block's class from its entry in the block registry, which `core.blockRegistry()` gives by the block's registry id ([Block classes in R](Rewrite-1.1.5#registration)).
+The card draws core's block icon, which takes the category's colour from core, so that the DAG's nodes draw the same colours ([Drawing the board](Rewrite-1.1.8#the-block-icon-and-the-status-dot)).
 Its tooltip is the entry's name, with the package of the registry id as its badge, as "head/tail block · blockr.core".
 Today's tooltip is the block's first class in R with spaces for underscores, which no longer reaches the client, since class vectors stay in R ([State in JS](Rewrite-1#principles)).
 
@@ -100,9 +100,9 @@ No block class declares whether it has controls, and the registry entry stays as
 
 ### The status dot
 
-The status dot sits on the mark's upper right corner: an 8px dot with a 2px ring in the card's surface colour.
+The status dot sits on the block icon's upper right corner: an 8px dot with a 2px ring in the card's surface colour.
 It is core's dot, which reads `scheduler.status()` for the block and the notifications about it ([Evaluation in the client](Rewrite-1.1.10#statuses)).
-It is filled or a ring, in the theme variable that core maps the status onto, with a tooltip, as the table of [Drawing the board](Rewrite-1.1.8#the-blocks-mark-and-the-status-dot) gives them, so that the DAG's nodes show the same dot for the same block.
+It is filled or a ring, in the theme variable that core maps the status onto, with a tooltip, as the table of [Drawing the board](Rewrite-1.1.8#the-block-icon-and-the-status-dot) gives them, so that the DAG's nodes show the same dot for the same block.
 Its rows of `stale`, `waiting`, `invalid` and `failed` are today's card's, with `invalid` in place of `unset` ([R/plugin-block.R#L582-L659](https://github.com/BristolMyersSquibb/blockr.dock/blob/655e323c990649818627ff0ba216717396e00d5c/R/plugin-block.R#L582-L659)).
 Today's card shows no dot for a block that is `ready` or `unevaluated`, so a card without one leaves open whether the block has run, which the two dots settle.
 Today a block that raises an error reads `failed` even where its status is `ready`, which the dot carries over.
@@ -180,7 +180,7 @@ The board actions that edit the board run commands, which make the edits that th
 ### Compact headers
 
 The board option `compact` turns every card's header into an eyebrow over the block's content, as today ([inst/assets/css/blockr-dock.css#L234-L283](https://github.com/BristolMyersSquibb/blockr.dock/blob/655e323c990649818627ff0ba216717396e00d5c/inst/assets/css/blockr-dock.css#L234-L283)).
-The mark shrinks to 20px, and the name to 11px, uppercase and muted, on one line with an ellipsis.
+The block icon shrinks to 20px, and the name to 11px, uppercase and muted, on one line with an ellipsis.
 The card reads the option's value through `core.options`, and the dock plugin's class names `compact` among the board options it requires ([Board options and blockr options](Rewrite-1.1.13#reading-a-board-option-in-the-client)).
 
 ### Focus
@@ -228,7 +228,7 @@ None.
 
 <details><summary>Notes for implementers</summary>
 
-Today's code, at `655e323`: the frame of the card, the offcanvas and the ledger of built cards are `R/block-ui.R`; the header, toggles, menu, sections, conditions and status dot are `R/plugin-block.R`; the metadata of the mark is `blks_metadata()` in `R/block-meta.R`; and the browser's side is `section-toggle.js`, `block-menu.js`, `block-rename.js`, `compact.js`, `attr-output.js` and `show-block.js` in `inst/assets/js`, with the card's rules in the first 501 lines of `inst/assets/css/blockr-dock.css`.
+Today's code, at `655e323`: the frame of the card, the offcanvas and the ledger of built cards are `R/block-ui.R`; the header, toggles, menu, sections, conditions and status dot are `R/plugin-block.R`; the metadata of the block icon is `blks_metadata()` in `R/block-meta.R`; and the browser's side is `section-toggle.js`, `block-menu.js`, `block-rename.js`, `compact.js`, `attr-output.js` and `show-block.js` in `inst/assets/js`, with the card's rules in the first 501 lines of `inst/assets/css/blockr-dock.css`.
 
 The card reads whether the block's UI drew anything with a `MutationObserver` on the element it gave `mountBlock()`, since a module written in React draws after `render()` returns.
 The `inputs` section takes no room while that element is empty, so a block whose UI draws nothing shows no empty section either.
@@ -250,7 +250,7 @@ The design system is to follow ([UI kit and design system for the client](Rewrit
 Today's locked card already offers no toggle and no rename, and its menu holds Copy block ID alone ([R/plugin-block.R#L191-L247](https://github.com/BristolMyersSquibb/blockr.dock/blob/655e323c990649818627ff0ba216717396e00d5c/R/plugin-block.R#L191-L247)).
 On a locked board the card mounts no locked block's UI, so no block's gear stays on screen there wired to nothing, which [blockr.dock#423](https://github.com/BristolMyersSquibb/blockr.dock/issues/423) reports today.
 
-Two modes that the design system and blockr.dock's issues describe are not built today, and nothing here closes them off: bare mode, a board option under which a card has no header and its tab carries the mark and the name ([design-system.Rmd#L374-L377](https://github.com/BristolMyersSquibb/blockr.ui/blob/e14e8310481e98b156871bf96669b41cb88c8435/vignettes/articles/design-system.Rmd#L374-L377)), and the simplified board of [blockr.dock#489](https://github.com/BristolMyersSquibb/blockr.dock/issues/489), which hides the toggles and the menu.
+Two modes that the design system and blockr.dock's issues describe are not built today, and nothing here closes them off: bare mode, a board option under which a card has no header and its tab carries the block icon and the name ([design-system.Rmd#L374-L377](https://github.com/BristolMyersSquibb/blockr.ui/blob/e14e8310481e98b156871bf96669b41cb88c8435/vignettes/articles/design-system.Rmd#L374-L377)), and the simplified board of [blockr.dock#489](https://github.com/BristolMyersSquibb/blockr.dock/issues/489), which hides the toggles and the menu.
 Both would leave out parts of the header, which the card draws as one component.
 
 </details>

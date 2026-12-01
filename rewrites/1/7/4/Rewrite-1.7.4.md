@@ -137,7 +137,7 @@ For the list:
    The properties that Tailwind registers for its utilities, such as `--tw-blur`, carry no prefix, so every package's stylesheet registers them, and stylesheets built with two versions could register them differently.
 
 The list holds blockr.ui's own names alone, none of another package's.
-So the colours of a block's statuses are the jobs that core maps them onto, and the colours of the categories of block classes are core's ([Drawing the board](Rewrite-1.1.8#the-blocks-mark-and-the-status-dot)).
+So the colours of a block's statuses are the jobs that core maps them onto, and the colours of the categories of block classes are core's ([Drawing the board](Rewrite-1.1.8#the-block-icon-and-the-status-dot)).
 
 ### The bundle
 
@@ -169,7 +169,7 @@ Core's React SDK holds two entries, so that a page whose UIs use core's hooks lo
 
 - The entry `@blockr/core/react` holds what draws nothing: the hooks over the hosts, such as `useValue()`, and the helpers `reactModule()` and `outputRenderer()` ([UI modules in JS](Rewrite-1.1.7#react)).
   It imports React and nothing of blockr.ui.
-- The entry `@blockr/core/components` holds what core draws with blockr.ui's components: the block's mark, the status dot and `NotificationList` ([Drawing the board](Rewrite-1.1.8#the-blocks-mark-and-the-status-dot)).
+- The entry `@blockr/core/components` holds what core draws with blockr.ui's components: the block icon, the status dot and `NotificationList` ([Drawing the board](Rewrite-1.1.8#the-block-icon-and-the-status-dot)).
   It imports `@blockr/ui`.
 
 Core's runtime imports neither entry up front.
