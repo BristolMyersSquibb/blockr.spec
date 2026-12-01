@@ -11,7 +11,7 @@ The benchmarks and documentation of the new stack are [Wrap-up](Rewrite-1.8)'s.
 1. Every file that today's packages open converts once, through blockr.convert, into a JSON board, which opens with the same blocks, links, stacks, board option values, but for `dark_mode`, whose value stays with the user, and plugins' state, for the block classes and plugin classes that have been ported, as condition 4 of [State in JS](Rewrite-1#what-must-hold) asks.
 2. Converting a file runs nothing that the file holds, so that a crafted file runs no code in the session that converts it ([Serialization](Rewrite-1.1.4#files)).
 3. No package but blockr.convert holds code that reads today's files.
-4. No app of the new stack converts a file as it opens it, so the client and `serve()` refuse every file of today's stack, a record that blockr.session stored today included.
+4. No app of the new stack converts a file as it opens it, so the client and `serve()` refuse every file of today's stack, and blockr.storage opens no record that blockr.session stored today until a deployment converts it.
 5. A conversion leaves the file it reads as it was, so that the file converts again once the converting session has what it lacked.
 6. Every package whose functions app scripts call, and which the switch changes, has migration notes, a vignette, that list each change a script needs, written so that an AI can apply them ([State in JS](Rewrite-1#migration)).
 7. The examples of each such package and the clinical data explorer's board, with their scripts changed by an AI that is given nothing but the migration notes, open into the same board as the conversion of the files that their scripts saved before the change, as [Saved boards and app scripts across the switch](Rewrite-1.2.2#what-must-hold) asks of the dock's.
@@ -74,7 +74,8 @@ The client and `serve()` refuse a file without a `format` with an error that nam
 
 No app converts a file as it opens it (condition 4).
 Whoever converts does so on purpose, for the files that they keep, and sees the warning that names what each conversion left out (above).
-The storage plugin of blockr.storage opens a record's board through the client, so it refuses a record that blockr.session stored today, and a file of today's stack that a user uploads, with the same error ([Records, links and app scripts across the switch](Rewrite-1.6.5#records-and-files-saved-today)).
+The storage plugin of blockr.storage refuses a file of today's stack that a user uploads with the same error.
+A record that blockr.session stored today is no record to it, since its pin lacks the pin tag that the new stack writes ([Records, links and app scripts across the switch](Rewrite-1.6.5#records-and-files-saved-today)).
 A deployment converts the records that it keeps with `convert_file()`, and writes each JSON board back as a new version of its record, as the migration notes of blockr.storage say.
 
 ### The migration notes
@@ -89,6 +90,7 @@ The tests of blockr.convert hold, for each package that wrote today's files, a f
 The script of each such example is changed for the new stack by an AI that is given nothing but the migration notes of the packages that it calls, and the tests open the board that the changed script builds and the conversion of the file that the unchanged script saved in the client, after the migrations of their classes, and check that they are the same board (condition 7).
 A difference names a change that the notes lack, so the notes gain it and the AI changes the script again, rather than someone fixing the script by hand.
 The tests also convert a crafted file whose tags would make a call under typedjson's default, which the conversion refuses (condition 2), and a file that names a package that the session lacks, whose objects the conversion leaves out and names (above).
+They also convert a record that today's blockr.session saved in a pins folder, as the migration notes of blockr.storage say, and check that the version that the conversion adds keeps the record's key and title, carries the new pin tag and opens ([Records, links and app scripts across the switch](Rewrite-1.6.5#the-migration-notes)).
 
 ### What does not cross
 

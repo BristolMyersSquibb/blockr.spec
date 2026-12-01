@@ -90,7 +90,7 @@ Block packages port one at a time.
 Files of today's stack cross through blockr.convert, a package of its own, rather than through core ([Serialization](Rewrite-1.1.4#files)), which turns each file into a JSON board once.
 It holds the methods that read today's files for every package that wrote them, so that no other package keeps code for today's files ([The conversion and the migration notes](Rewrite-1.8.3)).
 
-A function of today's that the new stack replaces goes, with no alias and no error of its own, since the blockr packages are still at 0.x.
+A function or blockr option of today's that the new stack replaces goes, with no alias and no error of its own, since the blockr packages are still at 0.x.
 Each package's migration notes, a vignette, say what takes its place instead, written so that an AI can apply them to an app script, and [The conversion and the migration notes](Rewrite-1.8.3) checks them against the examples of every package.
 
 ## Open questions

@@ -95,8 +95,9 @@ Every backend gives the first nine, the four of them that change records where i
 - A time is a string in ISO 8601, with its time zone.
 - A board in the args or a reply, as `board` is, is the JSON board itself, a JSON object, rather than a string that holds its text.
 - The plugin uses a backend only where `api` names a version of the storage API that the plugin speaks, `1` for now, and otherwise has no backend, with a notification that names both versions ([The controls and dialogs](Rewrite-1.6.3#without-a-backend)).
-- The board of a version that today's stack saved is today's serialization, which holds no `format`, so the store refuses to open it ([Records, links and app scripts across the switch](Rewrite-1.6.5#records-and-files-saved-today)).
-  Running blockr.convert's `convert_file()` over a record worth keeping adds a version to it that opens.
+- A version that today's blockr.session saved on pins carries today's pin tag rather than `blockr-board`, so R replies `not_found` for it, as for any pin that holds no record ([Records, links and app scripts across the switch](Rewrite-1.6.5#records-and-files-saved-today)).
+  A board of today's stack that a service serves holds no `format`, so the store refuses to open it.
+  Converting a record worth keeping with blockr.convert's `convert_file()` adds a version to it that opens.
 
 ### Failures
 
@@ -130,7 +131,8 @@ Every backend gives the first nine, the four of them that change records where i
   1. The pins folder that the blockr option `storage_folder` names, wherever R runs, Connect included (below).
   2. Off Connect, `pins::board_local()` (below).
   3. On Connect, a board on the visitor's key ([The Connect backend](Rewrite-1.6.2#the-visitors-key)), while the plugin has no backend for a visitor without a key ([The controls and dialogs](Rewrite-1.6.3#without-a-backend)).
-- No setting is guessed: as the app starts, blockr.storage refuses a value of `storage_backend` other than `"pins"` or a URL, `storage_folder` beside a URL, `storage_tag` where R serves no Connect backend, beside a URL or `storage_folder` or off Connect, and today's `session_mgmt_backend` and `session_connect_tag` whatever their values, so that a setting that would do nothing fails rather than being ignored.
+- No setting is guessed: as the app starts, blockr.storage refuses a value of `storage_backend` other than `"pins"` or a URL, `storage_folder` beside a URL, and `storage_tag` where R serves no Connect backend, beside a URL or `storage_folder` or off Connect, so that a setting of blockr.storage that would do nothing fails rather than being ignored (notes).
+  Nothing reads today's `session_mgmt_backend` and `session_connect_tag`, so a script that still sets them runs as though it did not ([State in JS](Rewrite-1#migration)).
 - R makes this choice in its reply to the once-per-page request (below), so that the plugin asks R once as the page starts.
   Reading `storage_backend` through `core.blockrOption()` would cost a request to R of its own, ahead of that one ([Board options and blockr options](Rewrite-1.1.13#blockr-options)).
 - R makes every call to Connect, on the visitor's key, which no reply carries to the browser, while no call to a service goes through R ([The Connect backend](Rewrite-1.6.2#the-visitors-key)).
@@ -182,6 +184,8 @@ Every backend gives the first nine, the four of them that change records where i
 - Where `storage_backend` is `"pins"`, R serves the storage API on the pins folder that the blockr option `storage_folder` names, as `session_mgmt_backend = pins::board_folder()` does today, wherever R runs, Connect included, or else, where R runs off Connect, on `pins::board_local()`, as today's `user_pins_board()` falls back to a local board.
 - Every visitor of an app shares that one folder, as today's local board is shared, so that it suits demos, examples and an easy setup, while a deployment for many visitors uses Connect or a service of its own.
   On Connect, `storage_folder` gives the visitors of an app one store that they all share, as the board on the publisher's account that today's README offers does, where the folder lies on a disk that every R process of the app reaches (notes).
+- It writes each version under the pin tag `blockr-board`, as the Connect backend does ([The Connect backend](Rewrite-1.6.2#records-as-pins)), and lists and reads only the pins that carry that tag, as today's methods do with today's tag, `blockr-session` ([R/pins.R#L133-L144](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/pins.R#L133-L144)).
+  So a pin that today's blockr.session saved in the folder is no record to it ([Records, links and app scripts across the switch](Rewrite-1.6.5#records-and-files-saved-today)).
 - Nobody signs in to it, so its `user` gives the user under whom R runs, from `Sys.info()`, who owns every record in it, each `writable`, while its capabilities give `saving` and `versioning` alone.
 - It takes every key that pins takes on a folder board, unless the key would lead pins to another folder than the record's.
   So R refuses a key or a version that is empty, `.` or `..`, or holds a slash or a backslash, before it calls pins, with `invalid_key` from `create_record` and `not_found` from every other operation.
@@ -236,5 +240,7 @@ Leaving Shiny brings a server of our own ([Roadmap](Roadmap#a-server-of-our-own)
 On a folder board, the `pin_delete()` of pins checks only that the folder that a name gives exists, and `pin_version_delete()` checks nothing, before each deletes that folder ([R/board_folder.R#L65-L71](https://github.com/rstudio/pins-r/blob/335be1f83d889d3bd1ad9d149f3a06a1059ff4c9/R/board_folder.R#L65-L71), [#L129-L131](https://github.com/rstudio/pins-r/blob/335be1f83d889d3bd1ad9d149f3a06a1059ff4c9/R/board_folder.R#L129-L131)).
 With pins 1.4.2, `pin_delete()` on the name `..` deleted everything in the folder above the board's folder, the board's folder and a folder beside it included, and only then failed, since the path that it was given no longer led anywhere.
 Today's rack methods hand them the key and the version as they are ([R/pins.R#L402-L427](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/pins.R#L402-L427)), which came from R's own listing, while the browser now sends both.
+
+R calls the method of `plugin_requests()` for the plugin's class as `serve()` builds the app ([Plugins](Rewrite-1.1.12#plugin-classes)), so that method is where blockr.storage checks its blockr options as the app starts ([Choosing the backend](#choosing-the-backend)).
 
 </details>
