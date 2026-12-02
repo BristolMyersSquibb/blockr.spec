@@ -1,5 +1,5 @@
 # Backlog
-Revised on 2026-11-26.
+Revised on 2026-12-02.
 
 This page lists additions to blockr that are small or medium, go beyond what [State in JS](Rewrite-1) needs for parity, and are not ready for a spec.
 Each item says what the addition would let us remove, what it would cost, and what would settle whether to build it, and an item leaves the list once it becomes a spec or an issue, or once it is dropped, with the reason.
@@ -148,3 +148,13 @@ It would cost an option of the core change that lets a plugin open the board tha
 For core's storage plugin it would cost two buttons too, with edits to [Plugins](Rewrite-1.1.12#storage), [The dock's navbar](Rewrite-1.2.5#the-storage-plugins-controls) and the [Glossary](Glossary).
 Under the load lock, New could stay, since it opens the opening board, while New empty could not.
 Users of the new stack asking for an empty start, where the app's board holds blocks, would settle it.
+
+## Storage requests beside evaluations
+
+R answers the requests of blockr.storage's storage API in its one queue, in turn with the evaluations ([The storage API](Rewrite-1.6.1#serving-the-api-from-r)).
+So a save through R waits for the evaluations queued before it, and an evaluation waits while R saves, which on Connect uploads a bundle, deploys it and polls until the deploy is done.
+These requests read no results, so R could run them beside its evaluations, with no change to the storage plugin or to a message, as R's queue already leaves where a request runs to R ([Wire protocol](Rewrite-1.1.9#one-request-at-a-time)).
+It would remove those waits for the apps that save through R, on Connect or on a pins folder.
+It would cost core a way to run a plugin's request outside its one queue, which the plugin asks for and which core lacks.
+Production deployments are to save to a service of their own, which no call through R reaches, so the waits matter only while an app saves through R.
+Waits that the users of such an app notice would settle it, beside the times that the Work item serving the API on Connect measures ([Record storage as a plugin](Rewrite-1.6#work)).

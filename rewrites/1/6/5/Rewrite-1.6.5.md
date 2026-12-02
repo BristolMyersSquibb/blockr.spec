@@ -3,7 +3,7 @@ Status: settled on 2026-12-01. Design for [Record storage as a plugin](Rewrite-1
 
 One of the design pages of blockr.storage ([Record storage as a plugin](Rewrite-1.6)): how what users made with today's blockr.session crosses the switch.
 It covers the records that today's blockr.session saved, which open once `convert_file()` has converted them, today's drafts, the files of today's stack that a visitor uploads, the links made today, and the app scripts and deployments that call blockr.session's functions or set its blockr options, with its migration notes.
-It builds on [The conversion and the migration notes](Rewrite-1.8.3), which settles the conversion as a whole, and shapes the Work items of [Record storage as a plugin](Rewrite-1.6#work) that open the record that a URL names, rebuild today's session management as Record storage and write the migration notes.
+It builds on [The conversion and the migration notes](Rewrite-1.8.3), which settles the conversion as a whole, and shapes the Work items of [Record storage as a plugin](Rewrite-1.6#work) that open the record that a URL names, rebuild today's session management as Record storage, add the dialog of records, whose Upload skips a file of today's stack, and write the migration notes.
 
 ## What must hold
 
@@ -89,6 +89,8 @@ What changes for an app script, each change argued on the page that it links:
 
 - The package blockr.session becomes blockr.storage, since it stores boards rather than managing sessions ([Record storage as a plugin](Rewrite-1.6)).
   A script loads blockr.storage in its place and writes `blockr.storage::` where it wrote `blockr.session::`, and a package that imports blockr.session in its DESCRIPTION imports blockr.storage instead.
+- Today's blockr.session gets no release of the new stack, since blockr.storage is a new package in a repo of its own ([Record storage as a plugin](Rewrite-1.6#work)).
+  At the switch, the repo of blockr.session is archived with a pointer to blockr.storage, and the package on CRAN is either archived or given a last release that points to blockr.storage, a choice made at the switch.
 - The `manage_project()` plugin goes, with `manage_project_server()` and `manage_project_ui()`, since blockr.storage's plugin runs by default wherever blockr.storage is installed ([Record storage as a plugin](Rewrite-1.6#proposal)).
   A script drops it from the plugins that it passes to `serve()` ([Plugins](Rewrite-1.1.12#boards-and-app-scripts-from-today)).
 - The loader `rack_loader()` goes, since the plugin's `storage.load()` opens the record that a URL names ([The controls and dialogs](Rewrite-1.6.3#opening)).

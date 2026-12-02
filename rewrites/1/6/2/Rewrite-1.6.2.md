@@ -91,6 +91,7 @@ The replies are those of [The storage API](Rewrite-1.6.1#the-once-per-page-reque
 | `list_records` | `GET /v1/content?include=owner`, or `GET /v1/search/content?q=tag:"<tag>"&include=owner` page by page where the Connect tag is set, keeping the pins whose `app_role` is not `none`, which Connect gives an item that the key sees but may not open, as an administrator's key sees every item, each with its owner's `username`, its `last_deployed_time` as the time it was saved, and `writable` where its `app_role` is `owner` or `editor` |
 | `record_versions` | `GET /v1/content/{guid}/bundles` page by page, each bundle's `id` being a version and its `created_time` the time it was saved (notes) |
 | `read_version` | The version's `data.txt`, and then the file that it names, from the path `_rev<version>/` of the content item's URL, the version being the content item's `bundle_id` where the args name none, and the `created` of `data.txt` being the time it was saved |
+| `suggest_key` | No call to make the key, which R makes by its rule ([The storage API](Rewrite-1.6.1#serving-the-api-from-r)) within the 3 to 64 characters that Connect takes, adding `-workflow` to a shorter key, as `q3-workflow`, and cutting a longer one so that its suffix fits, then `GET /v1/content?name=<key>&include=owner` for each key that it tries, until the user's account holds no content item of that name |
 | `create_record` | `POST /v1/content` with the key as its `name` and `title` and the access type `acl`, then the calls of `add_version`, and `DELETE /v1/content/{guid}` where those fail, so that the key is free again |
 | `add_version` | `POST /v1/content/{guid}/bundles` with the version's bundle (below), whose `id` is the version and whose `created_time` is the time it was saved, then `POST /v1/content/{guid}/deploy`, and `GET /v1/tasks/{id}` until the deploy finishes, as pins deploys a bundle for today's save (Today) |
 | `delete_version` | `DELETE /v1/content/{guid}/bundles/{version}`, for a version other than the content item's `bundle_id`, which Connect refuses to delete while it serves it ([The storage API](Rewrite-1.6.1#the-operations)) |
@@ -118,6 +119,7 @@ The replies are those of [The storage API](Rewrite-1.6.1#the-once-per-page-reque
   Any other failure replies `failed`, with the message of Connect's reply.
 - Without the Connect tag, the listing holds every pin that the visitor sees, as today's does, and a pin that holds no record shows only as it fails to open, since only its metadata tells, which the listing does not read.
 - A pin without the pin tag `blockr-board` holds no record, so `read_version` replies `not_found`, as today's refuses a pin without its own tag (notes).
+  Its message says that the pin holds no workflow that blockr.storage can open, so that a user who opens such a pin from the workflows menu learns why it does not open.
   Today's records carry today's tag, `blockr-session`, so they are no records to the new stack until a deployment converts them ([Records, links and app scripts across the switch](Rewrite-1.6.5#records-and-files-saved-today)).
 - The Connect tag, which the blockr option `storage_tag` names, as today's `session_connect_tag` does, filters the listing on Connect's side, and `create_record` applies it to the record's content item with `POST /v1/content/{guid}/tags`, resolving its id from `GET /v1/tags` (notes).
   The content item keeps the tag through every later version, so no other save applies it, where today's applies it at each save.
@@ -146,6 +148,7 @@ The replies are those of [The storage API](Rewrite-1.6.1#the-once-per-page-reque
 - It also checks that `pins::pin_download()` reads a record that R saved, one whose key holds a period among them, and that Connect gives the record's content item the category `pin`, by which the listing finds it.
 - It checks that a visitor with the Publisher role adds a version, on their own key, to a record that its owner shared with them `writable`, and which `app_role` the listing gives a visitor with the Viewer role on such a record.
 - It checks how `GET /v1/groups` fails on a server whose groups are turned off.
+- It measures how long `add_version` takes there, and how long an evaluation queued behind the save waits, since R answers both from one queue ([The storage API](Rewrite-1.6.1#serving-the-api-from-r)).
 - Its issue lists these under "To settle here", and the run records the responses as fixtures of the tests (above).
 
 ## Open questions
