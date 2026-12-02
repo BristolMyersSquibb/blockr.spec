@@ -56,8 +56,8 @@ interface Store {
   subscribe(fn: (change: Change, board: Board) => void): () => void;   // after every commit and every open
 
   apply(delta: Delta | Delta[], origin?: Origin, opts?: { undo?: false; notifier?(n: readonly Notification[]): void }): void;   // expands, checks, commits and announces the deltas as one step, or throws what rejected them, as no undo step with undo: false (Undo), and through CoreApi hands notifier the notification of a refusal in place of raising it ([Notifications, logging and tracing](Rewrite-1.1.14#taking-a-calls-notifications))
-  open(given: string | HelloReply, opts?: { notifier?(n: readonly Notification[]): void }): Promise<Dropped[]>;   // opens the opening board in R's reply to hello, or a JSON board given as its text, with that reply's block registry and plugins, then replaces the board
-  check(text: string): Promise<Dropped[]>;                   // what opening a JSON board's text would drop, or the error that would refuse it, holding nothing
+  open(text?: string, opts?: { notifier?(n: readonly Notification[]): void }): Promise<Dropped[]>;   // opens a JSON board given as its text, or given none, the opening board in the reply to hello that the store was created with, with that reply's block registry and plugins, then replaces the board
+  check(text?: string): Promise<Dropped[]>;                  // what opening a JSON board's text, or given none the opening board, would drop, or the error that would refuse it, holding nothing
   read(text: string): Promise<{ board: Board; dropped: Dropped[] }>;   // the board that opening a JSON board's text would give, migrated, and what it would drop, holding nothing, as the DAG's Paste reads a copied board
   jsonBoard(): JsonBoard;                                    // the board as a JSON board holds it, to save (Serialization)
   save(): string;                                            // the text of jsonBoard(), as a file holds it, which open() opens (Serialization)
@@ -259,15 +259,16 @@ A frontend binds the shortcuts, and a block's `submit()` runs the command that s
 
 ```ts
 await store.open(text);    // a JSON board's text, as a file holds it
-await store.open(hello);   // the opening board in R's reply to hello
+await store.open();        // the opening board, which R sends in its reply to hello
 ```
 
 Opening a board replaces the board rather than changing it, so it is no delta.
 A store opens one board, which core has it open as core starts, and a later `store.open()` starts core again with the board given, in a new store ([Drawing the board](Rewrite-1.1.8#opening-a-board)), so that the undo history and everything else of the board before goes with the store that held it.
 The store tells its followers of the board it opens without a delta, through `store.subscribe()`, while a session package saving drafts subscribes from its plugin's `start()`, which runs once each board has opened, and reads that board there ([blockr.core#588](https://github.com/BristolMyersSquibb/blockr.core/pull/588)).
 A board may come from another app or from older versions of its classes ([Board objects](Rewrite-1.1.1)), and the store opens it itself, as a JSON board, as it opens the board R sends at startup ([Defining a board in R](Rewrite-1.1.3#the-opening-board)), needing nothing of R but what the reply to `hello` holds: the block registry's entries, the app's plugins, each with its class's version and module, the board options, each with its version and module, the opening board, the locks and the versions of the packages that the app uses ([Wire protocol](Rewrite-1.1.9#opening-a-board)).
-The `store.open()` call parses a JSON board's text and opens it with what the last reply to `hello` held, sending R nothing.
-Given that reply, it opens the reply's `board`: the JSON board that an app script built, which R wrote with every id ([Board objects](Rewrite-1.1.1#ids)), or the one that `serve()` was given, which R passed on as it is.
+The `store.open()` call parses a JSON board's text and opens it with what the store's reply to `hello` holds (above), sending R nothing.
+Given no text, it opens that reply's `board`, the opening board, under the load lock too ([Locked boards and the properties of blocks](Rewrite-1.1.11#the-load-lock)): the JSON board that an app script built, which R wrote with every id ([Board objects](Rewrite-1.1.1#ids)), or the one that `serve()` was given, which R passed on as it is.
+Core opens it this way as the page starts, unless the app's storage plugin names another board ([Drawing the board](Rewrite-1.1.8#starting-the-page)), and a plugin opens it this way later, as blockr.storage's New does, since a plugin holds no text of that board ([Drawing the board](Rewrite-1.1.8#opening-a-board)).
 So every board goes the same way and ends as the same board, whether an app script defined it, R passed on the file `serve()` was given, the client opened a file or a user built it up with deltas.
 The store refuses a JSON board whose format is above any it reads, a file of today's stack, which has none, a version of a shape above the one its class gives, and a value that its schema refuses once migrated, whether a block's state, a plugin's state or a board option's value, while R's `serve()` refuses an app with no frontend, two frontends or two storage plugins ([Plugins](Rewrite-1.1.12#the-frontend)).
 It names what it refuses, every value that a schema refuses among it, and leaves the page as it was, so that another board can be opened ([Drawing the board](Rewrite-1.1.8#opening-a-board)), while an opening board that it refuses, such as one that an app script built with a value of the wrong shape, leaves the page with the errors alone, for the deployment to fix.

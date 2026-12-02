@@ -144,7 +144,7 @@ The "New workflow" of blockr.storage opens the board that R sent, blocks include
 Today's `rack_loader()` gives New an empty board instead: the script's board without its blocks, links and stacks, with its board options and the state of its extensions.
 A second row, "New empty workflow", could give that board, and core's storage plugin could offer New and New empty beside Save and Open, so that a core app starts over without a reload.
 It would remove the reload that starting over takes in a core app, and the empty board that a script would otherwise serve so that New starts empty.
-It would cost an option of the core change that lets a plugin open the board that R sent: the store would drop its blocks, links and stacks as it drops a block that it cannot rebuild, through core's expansion and each plugin class's `update` ([Board updates](Rewrite-1.1.2#opening-a-board)).
+It would cost an option of `store.open()` given no text, which opens the board that R sent: the store would drop its blocks, links and stacks as it drops a block that it cannot rebuild, through core's expansion and each plugin class's `update` ([Board updates](Rewrite-1.1.2#opening-a-board)).
 For core's storage plugin it would cost two buttons too, with edits to [Plugins](Rewrite-1.1.12#storage), [The dock's navbar](Rewrite-1.2.5#the-storage-plugins-controls) and the [Glossary](Glossary).
 Under the load lock, New could stay, since it opens the opening board, while New empty could not.
 Users of the new stack asking for an empty start, where the app's board holds blocks, would settle it.
