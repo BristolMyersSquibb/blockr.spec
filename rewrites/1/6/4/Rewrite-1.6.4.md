@@ -2,7 +2,8 @@
 Status: settled on 2026-12-01. Design for [Record storage as a plugin](Rewrite-1.6).
 
 One of the design pages of blockr.storage ([Record storage as a plugin](Rewrite-1.6)): the drafts of unsaved work that the plugin keeps in the browser's own storage, where in the browser they live, what a draft holds, when the plugin writes one, the drafts button and its dialog, restoring and discarding a draft, when a draft goes, and how long the browser keeps what the plugin stores.
-It shapes the Work item of [Record storage as a plugin](Rewrite-1.6#work) that writes drafts of unsaved work and lists them for Restore and Discard.
+It shapes the issue of [Record storage as a plugin](Rewrite-1.6#work) that writes drafts of unsaved work and lists them for Restore and Discard, [blockr.storage#12](https://github.com/BristolMyersSquibb/blockr.storage/issues/12).
+The issue that writes the user guide relies on it too, [blockr.storage#13](https://github.com/BristolMyersSquibb/blockr.storage/issues/13).
 The save status that says "Saved as draft" or "Autosave failed" is [The controls and dialogs](Rewrite-1.6.3#the-controls)'s.
 
 ## What must hold
