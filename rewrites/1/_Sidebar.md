@@ -8,7 +8,7 @@
 - [Client-drawn DAG](Rewrite-1.3), implementing
 - [Assistant as a plugin](Rewrite-1.4), implementing
 - [Code export as a plugin](Rewrite-1.5), draft
-- [Record storage as a plugin](Rewrite-1.6), review
+- [Record storage as a plugin](Rewrite-1.6), settled
 - [Wrap-up](Rewrite-1.8), implementing
 
 <!-- dropped: Rewrite-1.9 -->

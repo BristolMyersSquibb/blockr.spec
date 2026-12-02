@@ -1,5 +1,5 @@
 # Record storage as a plugin
-Status: review. Part of [State in JS](Rewrite-1).
+Status: settled on 2026-12-02. Part of [State in JS](Rewrite-1).
 
 This part covers blockr.storage, a new package in the place of blockr.session, whose name says what it does: it stores boards rather than managing sessions.
 Its plugin, Record storage, takes the place of today's session management and reaches every backend from the browser through one storage API.
