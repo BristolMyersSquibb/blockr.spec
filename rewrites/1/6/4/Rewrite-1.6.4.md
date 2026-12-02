@@ -7,7 +7,8 @@ The save status that says "Saved as draft" or "Autosave failed" is [The controls
 
 ## What must hold
 
-1. Outside the load lock, unsaved work survives a crash of R's process, of the page or of the browser, with no blockr option to set, and the user can restore it in the same browser ([Record storage as a plugin](Rewrite-1.6#what-must-hold), condition 5).
+1. Outside the load lock, unsaved work survives a crash of R's process, of the page or of the browser, and the user can restore it in the same browser ([Record storage as a plugin](Rewrite-1.6#what-must-hold), condition 5).
+   That needs no blockr option, and holds unless an app turns drafts off with the blockr option `storage_drafts`.
 2. A draft costs no call to a backend, and works with every backend and without one.
 3. The plugin lists a draft only in the app that wrote it, which it tells by the origin and the path of the page's URL, whatever the URL's query.
 4. Each board that a page opens has a draft of its own, so that two pages on one record, or two boards that one page opens in turn, never overwrite each other's unsaved work.

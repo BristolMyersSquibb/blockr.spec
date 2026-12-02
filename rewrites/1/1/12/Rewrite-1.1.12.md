@@ -258,9 +258,9 @@ storage: {                                          // core's storage plugin's
 
 Core lists its class with a module of its own, as it lists its basic frontend's, and it keeps no state, so the board holds nothing for it, while an app runs it unless its rows hold another storage plugin ([Which plugins a board has](#which-plugins-a-board-has)).
 A frontend draws the controls of `core.plugins.storage()`, the `storage` of the app's storage plugin, and draws none where the app holds none ([What a frontend offers other plugins](#what-a-frontend-offers-other-plugins)).
-The storage plugin of blockr.storage saves to Connect and opens from it, and its controls show the record's key, its save status and its versions ([Record storage as a plugin](Rewrite-1.6)).
+The storage plugin of blockr.storage saves to a backend, such as Connect or a deployment's own service, and opens from it, and its controls show the record's key, its save status and its versions ([Record storage as a plugin](Rewrite-1.6)).
 
-An app holds its storage plugin as it holds any other, among the rows of `plugins`, so that an app with blockr.storage installed saves to Connect by default, and one that keeps core's storage leaves blockr.storage's plugin out:
+An app holds its storage plugin as it holds any other, among the rows of `plugins`, so that an app with blockr.storage installed saves through blockr.storage by default, and one that keeps core's storage leaves blockr.storage's plugin out:
 
 ```r
 serve(new_board(blocks = blks), plugins = subset(available_plugins(), package != "blockr.storage"))
@@ -276,7 +276,6 @@ What a storage plugin cannot build from them, such as the sharing settings of bl
 A kind that core adds later needs a rule for a frontend built before it, such as skipping its controls, which the version of core that adds it settles.
 A storage plugin keeps no state in the board, since the record a board was opened from is the URL's and the plugin's own, as [Record storage as a plugin](Rewrite-1.6) has it.
 Nor does it key a record on the board's name, which a rename changes at any time while some backends cannot rename a key, so a frontend's field for the name renames the board alone ([The dock's navbar](Rewrite-1.2.5#the-docks-own-parts)).
-This settles the open question of [Record storage as a plugin](Rewrite-1.6#open-questions) on whether storage becomes an interface of core.
 
 ### Which plugins a board has
 
@@ -288,7 +287,7 @@ The app's plugins are those of the rows that `serve()` takes in `plugins`, which
 The rows are a data frame that gives each plugin's class in `package` and `id`, as the rows of `blocks` give block classes ([Block classes in R](Rewrite-1.1.5#registration)).
 They default to `available_plugins()`, a row for each plugin class that an available package lists, so that an app runs every plugin that its packages offer unless its script narrows them, as it offers every available block class.
 A script narrows them with plain R, as `subset(available_plugins(), package != "blockr.storage")` does, and gives no YAML file, as it may for block classes, since an app runs few plugins, which its script chooses ([blockr.core#562](https://github.com/BristolMyersSquibb/blockr.core/pull/562)).
-Core's basic frontend runs only where no other row is a frontend, and core's storage plugin only where no other row is a storage plugin, so that an app with blockr.dock installed draws with the dock, and one with blockr.storage saves to Connect, without its script naming either.
+Core's basic frontend runs only where no other row is a frontend, and core's storage plugin only where no other row is a storage plugin, so that an app with blockr.dock installed draws with the dock, and one with blockr.storage saves through it, without its script naming either.
 Rows that hold two frontends or two storage plugins besides core's, or no frontend, stop the app as it starts, naming them, so that where two frontends are installed, the script drops one of them.
 So an app whose script passes no plugins, where no other package gives a frontend or a storage plugin, draws the board with core's basic frontend, saves it as a download and opens an upload, and lets the user add blocks and edit links and stacks, as today's `serve()` gives a core board its UI, `preserve_board` and `manage_blocks` ([The Edit board plugin](Rewrite-1.1.15#what-serve-gives-by-default)).
 Rows that a script passes replace the default, so they hold a frontend, which `serve()` refuses to do without, and a storage plugin wherever the app's pages save.

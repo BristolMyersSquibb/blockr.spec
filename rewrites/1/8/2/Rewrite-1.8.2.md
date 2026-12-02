@@ -176,7 +176,7 @@ So a deployment of `dev/` leaves the root of the site alone, and a deployment of
 In the mode `deploy: actions`, each deployment replaces the whole site, so the workflow deploys `dev/` only in the default mode.
 
 The `js-state` branch of blockr.assistant calls the pkgdown workflow at `v0.1.1`, which lacks the documentation build.
-The main branches of blockr.session, blockr.ggplot and blockr.io, from which their `js-state` branches will start, call it at `v0.1.1` too.
+The main branches of blockr.ggplot and blockr.io, from which their `js-state` branches will start, call it at `v0.1.1` too.
 So blockr.assistant's issue moves its call to `main`, where core's call points already, and each of the others moves it as it sets up the documentation build.
 The package blockr.ai has no pkgdown site yet.
 
