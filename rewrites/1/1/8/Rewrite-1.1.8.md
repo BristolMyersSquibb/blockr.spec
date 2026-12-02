@@ -116,10 +116,14 @@ While `storage.load()` runs, core sends the storage plugin's own requests, thoug
 
 Opening a board starts core again in place, as the page starts (above), with no reload ([Principles](Principles#opening-a-board-leaves-the-page-as-starting-it-with-that-board-would)).
 A plugin, a frontend among them, opens a board through `store.open()` ([Board updates](Rewrite-1.1.2#opening-a-board)), and core first checks the board as the store on the page would open it, so that a board it refuses leaves the page as it was, with the reason.
-A plugin may also open the board that R sent through `CoreApi`, which needs no text of that board, as blockr.storage's New does once the page has opened a record in place of it ([Record storage as a plugin](Rewrite-1.6#proposal)).
+Given no text, `store.open()` opens the board that R sent, under the load lock too ([Locked boards and the properties of blocks](Rewrite-1.1.11#the-load-lock)).
+That is how blockr.storage's New opens it once the page has opened a record in place of it, since the plugin then holds no text of that board ([Record storage as a plugin](Rewrite-1.6#proposal)).
 Core then ends everything it runs for the board with one abort: the frontend and what it mounted, every plugin that runs, the store with its undo history, the command registry and the plugin classes, the board options, the scheduler with its demands, which block has focus and what is on screen, and what core keeps of outputs and answers.
 A module releases what it holds as its signal aborts, as it does when core unmounts it ([UI modules in JS](Rewrite-1.1.7#the-contract)), and core drops the rest, so that no part of core has a reset of its own.
 Core then starts as the page does: its `hello` starts R's session afresh, so that R drops every result and request of the board before ([Wire protocol](Rewrite-1.1.9#opening-a-board)), and core registers what the modules export again, opens the board in a new store, draws it with its frontend (below) and starts its plugins.
+It opens the board given, or where `store.open()` was given no text, the board of R's reply to that `hello`.
+Where the board passed the check but fails to open in the new store, as where R restarted with a stricter plugin class, core opens the board before again and tells the user why ([Notifications, logging and tracing](Rewrite-1.1.14#notifications)).
+Under the load lock, the store refuses the text of the board before, so core then opens no board and shows why in its place, as for an opening board that the store refuses ([Board updates](Rewrite-1.1.2#opening-a-board)).
 
 Only what is fixed for the page outlives an opening:
 

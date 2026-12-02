@@ -150,7 +150,7 @@ For a record that the user owns, saved five minutes ago, with two drafts waiting
 
 ### New
 
-- "New workflow" opens the board that R sent again, through what `CoreApi` gives plugins to open it ([Drawing the board](Rewrite-1.1.8#opening-a-board)), with no reload, and drops the record from the URL, so that it gives what a page whose URL names no record gives, blocks included, as today's New does in an app that passes no loader to `serve()`, while today's `rack_loader()` clears them ([Backlog](Backlog#an-empty-new-and-new-in-cores-storage-plugin)).
+- "New workflow" opens the board that R sent again, through `core.store.open()` given no text ([Drawing the board](Rewrite-1.1.8#opening-a-board)), with no reload, and drops the record from the URL, so that it gives what a page whose URL names no record gives, blocks included, as today's New does in an app that passes no loader to `serve()`, while today's `rack_loader()` clears them ([Backlog](Backlog#an-empty-new-and-new-in-cores-storage-plugin)).
 - "New in a new tab" opens the app's URL without a record in a new tab.
 
 ### Saving
