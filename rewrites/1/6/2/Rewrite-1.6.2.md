@@ -2,7 +2,8 @@
 Status: settled on 2026-12-01. Design for [Record storage as a plugin](Rewrite-1.6).
 
 One of the design pages of blockr.storage ([Record storage as a plugin](Rewrite-1.6)): how R serves the storage API on Connect, with the key that it exchanges for the visitor's session token, what the visitor's role on Connect allows, the calls to Connect's API behind each operation, the pins that hold records, which R writes and reads itself under a pin tag of their own, the Connect tag, sharing and the search of users and groups, the fixtures that its tests run against, and what building it checks on a Connect server.
-It shapes the Work items of [Record storage as a plugin](Rewrite-1.6#work) that pass a plugin's request function the headers of the HTTP request that opened the session, exchange the visitor's session token for a key, and serve the storage API from R on Connect.
+It shapes the issues of [Record storage as a plugin](Rewrite-1.6#work) that pass a plugin's request function the headers of the HTTP request that opened the session, [blockr.core#924](https://github.com/BristolMyersSquibb/blockr.core/issues/924), exchange the visitor's session token for a key, [blockr.storage#5](https://github.com/BristolMyersSquibb/blockr.storage/issues/5), and serve the storage API from R on Connect, [blockr.storage#7](https://github.com/BristolMyersSquibb/blockr.storage/issues/7).
+The issues that add the sharing settings, offer the controls without a backend and write the user guide rely on it too: [blockr.storage#9](https://github.com/BristolMyersSquibb/blockr.storage/issues/9), [blockr.storage#10](https://github.com/BristolMyersSquibb/blockr.storage/issues/10) and [blockr.storage#13](https://github.com/BristolMyersSquibb/blockr.storage/issues/13).
 The operations are [The storage API](Rewrite-1.6.1)'s, and so is how R answers them as the plugin's requests ([The storage API](Rewrite-1.6.1#serving-the-api-from-r)), while the dialog in which a user shares a record is [The controls and dialogs](Rewrite-1.6.3#the-dialogs)'s.
 
 ## What must hold
@@ -195,6 +196,6 @@ Today's save uploads a temporary file, so a pin saved today names its file at ra
 So `read_version` takes the file's name from `data.txt`.
 
 On `js-state`, at `f139384`, R calls a plugin's request function with its args, `reads` and `file` alone, so the function has no way to the headers of the request that opened the session, which carry the visitor's session token, but through Shiny's session.
-The second item of the [Work list](Rewrite-1.6#work) changes this, in blockr.core.
+The issue [blockr.core#924](https://github.com/BristolMyersSquibb/blockr.core/issues/924) changes this.
 
 </details>

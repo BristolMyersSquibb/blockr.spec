@@ -157,4 +157,4 @@ These requests read no results, so R could run them beside its evaluations, with
 It would remove those waits for the apps that save through R, on Connect or on a pins folder.
 It would cost core a way to run a plugin's request outside its one queue, which the plugin asks for and which core lacks.
 Production deployments are to save to a service of their own, which no call through R reaches, so the waits matter only while an app saves through R.
-Waits that the users of such an app notice would settle it, beside the times that the Work item serving the API on Connect measures ([Record storage as a plugin](Rewrite-1.6#work)).
+Waits that the users of such an app notice would settle it, beside the times that the issue serving the API on Connect measures ([blockr.storage#7](https://github.com/BristolMyersSquibb/blockr.storage/issues/7)).

@@ -1,5 +1,5 @@
 # Record storage as a plugin
-Status: settled on 2026-12-02. Part of [State in JS](Rewrite-1).
+Status: implementing in [blockr#516](https://github.com/orgs/BristolMyersSquibb/discussions/516). Part of [State in JS](Rewrite-1).
 
 This part covers blockr.storage, a new package in the place of blockr.session, whose name says what it does: it stores boards rather than managing sessions.
 Its plugin, Record storage, takes the place of today's session management and reaches every backend from the browser through one storage API.
@@ -95,23 +95,7 @@ None.
 
 ## Work
 
-- Create blockr.storage, with a first commit on main and a `js-state` branch with the gates of the other packages, its documentation build, its site under `dev/` and a client guide that later items fill in, as [blockr.graph#1](https://github.com/BristolMyersSquibb/blockr.graph/issues/1) created blockr.graph, in blockr.storage
-- Send the app's storage plugin's own requests while its `storage.load()` runs, before any board is open, in blockr.core
-- Pass a plugin's request function the headers of the HTTP request that opened the session, in the reserved argument `headers`, which the transport fills, the Shiny transport from `session$request`, in blockr.core
-- Let a plugin open the board that R sent, in place of the open board, through `CoreApi`, since a plugin has no text of that board once the page has opened another, in blockr.core
-- Write the storage API with its description, and its client in the browser, in blockr.storage
-- Document the storage API for a service of a deployment's own in a vignette, with how a service learns who the user is from the sign-in that it shares with the app, checking on a Connect server that a page reaches an API on the same server with the visitor's session cookie, in place of today's vignette on a backend of one's own, in blockr.storage
-- Serve the storage API from R on a pins folder, answering each operation as one of the storage plugin's requests, which the plugin gives only where the blockr option `storage_backend` is `"pins"`, its default, on the folder that the blockr option `storage_folder` names wherever R runs, or else off Connect on `pins::board_local()`, and refuse as the app starts a value of `storage_backend` other than `"pins"` or a URL, and a setting that has no use, in blockr.storage
-- Exchange the visitor's session token, which the plugin's request reads from `headers`, for a visitor-scoped API key once for each R process, which keeps it, in blockr.storage
-- Serve the storage API from R on Connect, through Connect's API on the visitor's key, writing and reading records as pins in pins' format, with the capabilities that the key's role gives, checking on a Connect server which role Connect reports for a key that the integration caps at Viewer while its visitor has the Publisher role, and measuring there how long a save takes and how long an evaluation queued behind it waits, in blockr.storage
-- Rebuild today's session management as Record storage, a storage plugin on the storage API, with its storage controls, saving with the key chooser, opening a record from its menus, New, its notifications and the scripts that run and deploy apps for development, in blockr.storage
-- Add the dialog of records behind "All workflows…" and "All versions…", with its search, the versions of each record, Load, the links to a new tab, downloads, deletes with their confirmation, the selection and Upload, in blockr.storage
-- Add the sharing settings behind "Share…", with the access, the shares that can view or edit, and the search of users and groups, in blockr.storage
-- Offer Save as a download, Open as an upload and New where the plugin has no backend, with a status that says why, in blockr.storage
-- Open the record that a URL names through the plugin's `storage.load()`, and keep the URL in step as records open and save, in blockr.storage
-- Write drafts of unsaved work to the browser's own storage in every app, as soon after a change as the blockr option `storage_drafts` gives, and delete them once they are older than `storage_draft_ttl` gives, both of which R reads and sends with its reply to the once-per-page request, in place of the blockr options `session_autosave` and `session_draft_ttl`, and list them for Restore and Discard, in blockr.storage
-- Write the user guide of Record storage as a vignette, for the people who save and open workflows and those who deploy the plugin, with how a deployment sets up each backend, as today's README does for Connect, in blockr.storage
-- Write the migration notes for app scripts that use blockr.session as a vignette, which lists each change that such a script needs, for an AI to apply, and how a deployment converts the records that it keeps, in blockr.storage
+The spec [blockr#516](https://github.com/orgs/BristolMyersSquibb/discussions/516) holds the Work list from here, each item with its issue.
 
 ## Design pages
 
