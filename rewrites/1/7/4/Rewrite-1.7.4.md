@@ -45,9 +45,14 @@ For Tailwind, it holds a stylesheet, which a package's stylesheet imports after 
 
 Core's preset, `@blockr/core/build`, extends blockr.ui's with core's own entry points.
 So a package that builds on core spreads core's options alone into its esbuild call, and a package that builds on blockr.ui alone spreads blockr.ui's, while the stylesheet of either imports blockr.ui's preset stylesheet.
-The preset also holds two general helpers of a build: `staticImports()`, which lists what each file imports up front, and the vendor check, which fails a build that puts a library into a file of the package's own code ([State in JS](Rewrite-1#conventions)).
-The build of blockr.ui needs both, and it needs nothing of core's.
-A package imports both from `@blockr/ui/build`, whichever preset it spreads.
+The preset also holds the general helpers of a build.
+The function `staticImports()` lists what each file imports up front, and the vendor check fails a build that puts a library into a file of the package's own code ([State in JS](Rewrite-1#conventions)).
+The function `bundledPackages()` gives the npm packages whose code each file holds, counting a package only where some of its code reached the file, and `inputPackage()` gives the npm package of a path.
+The vendor check reads the names from `bundledPackages()`.
+The function `licenses()` writes the licenses of those packages into `LICENSES` beside the files, with those of the work that a package copied from other projects, such as blockr.ui's fonts ([blockr.ui#154](https://github.com/BristolMyersSquibb/blockr.ui/issues/154)).
+So the vendor check and the `LICENSES` of every package count a package by the same rule.
+The build of blockr.ui needs these helpers, and it needs nothing of core's.
+A package imports them from `@blockr/ui/build`, whichever preset it spreads.
 
 The React half:
 
