@@ -7,7 +7,7 @@ It also covers the app scripts that call blockr.dock's constructors, through `ne
 It builds on [Serialization](Rewrite-1.1.4#files) and [Plugins](Rewrite-1.1.12#boards-and-app-scripts-from-today), which settle the conversion as a whole, and on [The dock's state: views, folders, grids and card sections](Rewrite-1.2.1), which defines the state that the conversion writes, and whose R functions write a view and its grid.
 Each of today's extensions becomes a plugin, whose state the conversion takes from the extension's, as [Plugins](Rewrite-1.1.12#boards-and-app-scripts-from-today) has it.
 This page maps the extension's panels to that plugin's.
-It shapes what blockr.dock's R drops ([blockr.dock#568](https://github.com/BristolMyersSquibb/blockr.dock/issues/568)), the dock's board options ([blockr.dock#571](https://github.com/BristolMyersSquibb/blockr.dock/issues/571)), the R functions of app scripts ([blockr.dock#574](https://github.com/BristolMyersSquibb/blockr.dock/issues/574)), the conversion of dock boards in blockr.convert ([Wrap-up](Rewrite-1.8#work)), the migration notes for dock app scripts ([blockr.dock#585](https://github.com/BristolMyersSquibb/blockr.dock/issues/585)) and the port of blockr.dock's examples ([blockr.dock#587](https://github.com/BristolMyersSquibb/blockr.dock/issues/587)).
+It shapes what blockr.dock's R drops ([blockr.dock#568](https://github.com/BristolMyersSquibb/blockr.dock/issues/568)), the dock's board options ([blockr.dock#571](https://github.com/BristolMyersSquibb/blockr.dock/issues/571)), the R functions of app scripts ([blockr.dock#574](https://github.com/BristolMyersSquibb/blockr.dock/issues/574)), the conversion of dock boards in blockr.convert ([Wrap-up](Rewrite-1.8#work)), the migration notes for dock app scripts ([blockr.dock#585](https://github.com/BristolMyersSquibb/blockr.dock/issues/585), [blockr.dock#715](https://github.com/BristolMyersSquibb/blockr.dock/issues/715)) and the port of blockr.dock's examples ([blockr.dock#587](https://github.com/BristolMyersSquibb/blockr.dock/issues/587)).
 
 ## What must hold
 
@@ -15,7 +15,8 @@ It shapes what blockr.dock's R drops ([blockr.dock#568](https://github.com/Brist
    A dock app opens it with the same views, in their order and with their names and grids, the same active view, the same sections on each card, the same stack colours and dock board option values, and the panels of the plugins that take the place of its extensions.
 2. A converted board names nothing of today's stack, neither an R class, a constructor nor an extension's key, so that only the conversion reads today's names.
 3. An app script that builds its board with `new_dock_board()`, with views and grids written by `dock_view()`, `dock_grid()`, `panels()`, `group()`, `rail()`, `blk()` and `ext()`, builds a board with the same views, grids, active view and card sections as today, once it makes the changes that the migration notes of blockr.core and blockr.dock list.
-4. The migration notes of blockr.dock, a vignette, list every change that a dock app script needs, written so that an AI can apply them, since a function that the new stack replaces goes without an alias ([State in JS](Rewrite-1#migration)).
+4. The migration notes of blockr.dock, a vignette, list every change that a dock app script makes to its calls of blockr.dock's functions, written so that an AI can apply them, since a function that the new stack replaces goes without an alias ([State in JS](Rewrite-1#migration)).
+   A change to its calls of another package's functions is in that package's notes, since the AI that changes a script is given the notes of every package that the script calls ([The conversion and the migration notes](Rewrite-1.8.3#the-migration-notes)).
 5. A script that gives views or grids today, once changed as the migration notes say, and a file that today's packages save from it before the change open into the same dock plugin's state, the script's board through `new_dock_board()` and the file through the conversion, while a script that gives neither gets the view that the dock adds to a board without views ([The dock's state](Rewrite-1.2.1#starting-on-a-board)).
 
 ## Today
@@ -197,6 +198,10 @@ The rest of what scripts call goes as follows:
 
 The migration notes for dock app scripts are a vignette of blockr.dock's, beside those of core ([blockr.core#445](https://github.com/BristolMyersSquibb/blockr.core/issues/445)), so that they ship with the package that the scripts call.
 The vignette says how a board that today's dock saved converts through blockr.convert, and lists each departure of this page from today, with what takes the place of each function that goes, written so that an AI can apply it to a script ([State in JS](Rewrite-1#migration)).
+It leaves a change to another package's functions to that package's notes (condition 4).
+So the notes of blockr.storage say what takes the place of blockr.session's `avatar_navbar_item()` ([Records, links and app scripts across the switch](Rewrite-1.6.5#app-scripts)), and how a deployment converts the records that blockr.session stored ([Records and files saved today](Rewrite-1.6.5#records-and-files-saved-today)).
+A change to one of the dock's functions may still involve another package's object, as `plg()` places the panel of blockr.graph's plugin where `ext()` placed that of blockr.dag's extension.
+The vignette then shows that object in its example, and points to that package's notes for the change to its functions.
 
 ### Testing
 

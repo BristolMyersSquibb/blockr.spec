@@ -5,7 +5,7 @@ One of the design pages of the client-drawn dock ([Client-drawn dock](Rewrite-1.
 It covers the navbar items that the bar holds and their order, which an app script gives `serve()`, what gives way on a narrow bar, the dock's own parts of the bar, a module on the bar, and how the dock draws the controls of the app's storage plugin.
 It also covers what becomes of the navbar's functions in R, which [blockr#494](https://github.com/orgs/BristolMyersSquibb/discussions/494) settled.
 The bar is the dock's, and the app script composes it: by default it holds the dock's own parts and the controls of the app's storage plugin, and a script adds links, menus and modules that packages offer, while no plugin puts anything there by itself.
-It shapes taking the bar's navbar items in R ([blockr.dock#576](https://github.com/BristolMyersSquibb/blockr.dock/issues/576)), drawing the bar ([blockr.dock#581](https://github.com/BristolMyersSquibb/blockr.dock/issues/581)) and its views menu ([blockr.dock#582](https://github.com/BristolMyersSquibb/blockr.dock/issues/582)), the migration notes for dock app scripts ([blockr.dock#585](https://github.com/BristolMyersSquibb/blockr.dock/issues/585)), and removing `custom_navbar()` ([blockr.dock#703](https://github.com/BristolMyersSquibb/blockr.dock/issues/703)).
+It shapes taking the bar's navbar items in R ([blockr.dock#576](https://github.com/BristolMyersSquibb/blockr.dock/issues/576)), drawing the bar ([blockr.dock#581](https://github.com/BristolMyersSquibb/blockr.dock/issues/581)) and its views menu ([blockr.dock#582](https://github.com/BristolMyersSquibb/blockr.dock/issues/582)), the migration notes for dock app scripts ([blockr.dock#585](https://github.com/BristolMyersSquibb/blockr.dock/issues/585), [blockr.dock#715](https://github.com/BristolMyersSquibb/blockr.dock/issues/715)), and removing `custom_navbar()` ([blockr.dock#703](https://github.com/BristolMyersSquibb/blockr.dock/issues/703)).
 It builds on [Plugins](Rewrite-1.1.12#the-frontend), whose `frontend_args()` hands the dock what a script gives `serve()` and whose storage controls the bar draws, and on [Drawing the board](Rewrite-1.1.8#what-core-gives-plugins), whose `CoreApi` the bar works through.
 The views and folders that the views menu lists, with the commands that change them, are [The dock's state](Rewrite-1.2.1)'s, and which controls blockr.storage's storage plugin gives is [Record storage as a plugin](Rewrite-1.6)'s.
 
@@ -218,15 +218,18 @@ The function `custom_navbar()` goes too, since `navbar` takes the items themselv
 The `serve()` generic hands its `navbar` to the dock ([Defining a board in R](Rewrite-1.1.3#the-serve-generic)), which takes the items themselves, since nothing in R draws UI any more ([Drawing the board](Rewrite-1.1.8#what-goes-from-r)).
 The function `avatar_navbar_item()` of blockr.session goes, and a script appends `navbar_storage("avatar")` in its place, so that blockr.storage needs nothing of blockr.dock ([The controls and dialogs](Rewrite-1.6.3#the-avatar)).
 
-The migration notes of blockr.dock and blockr.storage list what a script changes ([Saved boards and app scripts across the switch](Rewrite-1.2.2#app-scripts)):
+The migration notes of blockr.dock list what a script changes in its calls of the dock's functions, and leave a change to another package's functions to that package's notes ([Saved boards and app scripts across the switch](Rewrite-1.2.2#app-scripts)):
 
 - A script that passes `custom_navbar(items)` passes `c(default_navbar(), items)` instead.
   Where one of `items` has the id of a default item, which `custom_navbar()` let it replace, the script picks the default items that it keeps with `[` and appends its own.
-- A script that appends blockr.session's avatar with `custom_navbar(avatar_navbar_item())` passes `c(default_navbar(), navbar_storage("avatar"))`, while one that leaves `navbar` out shows the avatar among the other controls of blockr.storage's storage plugin.
 - A script that passes items of its own gives each a link or a menu where the item showed links, and otherwise a module that a package offers, in place of its `ui` and `server`.
   Where the item needs R, that package gives a plugin class whose requests the module calls, since an app script defines no plugin class ([Plugins](Rewrite-1.1.12#a-plugin)).
 - A script that passes a function of its own as `navbar` passes the items that the function returns, since `navbar` takes items, with `default_navbar()` in place of `default_navbar_items(board, plugins)`.
-- A script that calls `use_help_nav()` of blockr.sandbox passes the help menu among its navbar items instead, as a menu of links that blockr.bms gives.
+
+So the notes of blockr.storage say that a script that appends blockr.session's avatar with `custom_navbar(avatar_navbar_item())` passes `c(default_navbar(), navbar_storage("avatar"))` ([Records, links and app scripts across the switch](Rewrite-1.6.5#app-scripts)).
+A script that leaves `navbar` out shows the avatar among the other controls of blockr.storage's storage plugin.
+The help menu that `use_help_nav()` of blockr.sandbox adds is one of the script's own items, which the list above covers.
+So a script passes the help menu among its navbar items instead, as a menu of links that blockr.bms gives.
 
 ### Testing
 
