@@ -3,6 +3,7 @@ Status: settled on 2026-11-22. Design for [Client-drawn DAG](Rewrite-1.3).
 
 One of the design pages of the client-drawn DAG ([Client-drawn DAG](Rewrite-1.3)): how the DAG draws the board with React Flow, its nodes, links and stacks, the gestures on them, the menus of board actions that it opens and where their advanced actions show, its own board actions, its toolbar, search and the outline, its keys, its look and the DAG on a locked board.
 It shapes the issues of [Client-drawn DAG](Rewrite-1.3#work) that draw the board, [blockr.graph#4](https://github.com/BristolMyersSquibb/blockr.graph/issues/4), and open its menus, register its board actions and draw its toolbar, [blockr.graph#5](https://github.com/BristolMyersSquibb/blockr.graph/issues/5), and the issue that lets a row of a quick action show a check, [blockr.core#837](https://github.com/BristolMyersSquibb/blockr.core/issues/837).
+It also shapes dropping the pin of the DAG's panel, [blockr.graph#57](https://github.com/BristolMyersSquibb/blockr.graph/issues/57), and mounting an advanced action there without a wait of the panel's own, [blockr.graph#59](https://github.com/BristolMyersSquibb/blockr.graph/issues/59).
 The issues that add `store.read()` and write the DAG's user guide rely on it too: [blockr.core#835](https://github.com/BristolMyersSquibb/blockr.core/issues/835) and [blockr.graph#6](https://github.com/BristolMyersSquibb/blockr.graph/issues/6).
 What the DAG keeps and the commands that change it are [The DAG's state, commands and placement](Rewrite-1.3.1)'s, and what a board action is, with the menus that offer one, is [Board actions](Rewrite-1.1.16)'s.
 
@@ -115,7 +116,7 @@ A block that the user drags out of its stack's box stays in the stack, whose box
   A drag on the canvas with Shift held selects what its rectangle covers, as React Flow has it, where today's DAG takes Alt.
 - Where the user selects one block alone in the DAG, by a click, a rectangle, the keyboard or a pick in search, the DAG shows the block through `core.show()`, which every frontend carries out in its own way, the dock in the active view ([Plugins](Rewrite-1.1.12#showing-a-block-or-a-plugin)).
   A selection of several shows none, as today, and neither does a selection of a link or a stack.
-- The DAG puts every selection that the user makes in it into `core.selection`, which the dock's pinned sidebar follows, and so does the DAG's own pinned panel (Its advanced actions, [Board actions](Rewrite-1.1.16#the-advanced-action)).
+- The DAG puts every selection that the user makes in it into `core.selection` ([Board actions](Rewrite-1.1.16#the-advanced-action)).
   It also draws the selection that `core.selection` holds, whoever set it, as the checkboxes of the Edit board plugin do ([The Edit board plugin](Rewrite-1.1.15#what-it-shows)).
   So the blocks that the user ticks in the Edit board plugin show as selected in the DAG, and the DAG's toolbar and keys act on them.
 - A right click on a node, a link, a stack or the canvas opens that object's menu through `core.boardActions.menu()`, at the pointer, and a right click on a node's input handle opens the menu of the link that feeds it, or where no link feeds it, the menu of the input, as `{ block: "b", input: "y" }`, or for a variadic block's placeholder `{ block: "b", input: "" }` ([Board actions](Rewrite-1.1.16#the-menus-of-board-objects)).
@@ -177,15 +178,14 @@ It hands `menu()` and `trigger()` an `advanced`, through which core mounts an ad
 3. The DAG draws its panel beside the link and has core mount the form there.
 4. Once `done()` ends the advanced action, the DAG closes the panel.
 
+The panel has no pin, since no place of an advanced action pins ([Board actions](Rewrite-1.1.16#the-advanced-action)).
+
 For an advanced action on the board, such as the block picker of Add block, the DAG draws the panel beside its toolbar.
 For one on a selection, such as the form of Create stack, it draws the panel beside the box that React Flow draws around the selection.
 
-The DAG tries this first, and building it settles whether it works well, by two tests:
+The DAG tries this first, and building it settles whether it works well, by one test: the panel, at least 420 px wide as every place of an advanced action is, leaves in view the node, the link or the stack that the advanced action is about, since the DAG places the panel beside it and pans the canvas where it must ([Board actions](Rewrite-1.1.16#the-advanced-action)).
 
-1. The panel, at least 420 px wide as every place of an advanced action is, leaves in view the node, the link or the stack that the advanced action is about, since the DAG places the panel beside it and pans the canvas where it must ([Board actions](Rewrite-1.1.16#the-advanced-action)).
-2. The user can pin the panel, and a pinned panel stays open once `done()` ends its advanced action and follows the DAG's selection, as the dock's pinned sidebar does today ([blockr.dag#162](https://github.com/BristolMyersSquibb/blockr.dag/issues/162)).
-
-Where the panel fails either test, the DAG hands core no `advanced`, and its advanced actions show in the frontend's place, as those of every other menu do, the dock's sidebar under the dock.
+Where the panel fails it, the DAG hands core no `advanced`, and its advanced actions show in the frontend's place, as those of every other menu do, the dock's sidebar under the dock.
 Where the canvas has no room for the panel beside the object, as in a narrow panel of the dock, the DAG hands that call no `advanced` either.
 
 ### Search and the outline
