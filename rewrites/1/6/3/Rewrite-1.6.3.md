@@ -74,7 +74,7 @@ For a record that the user owns, saved five minutes ago, with two drafts waiting
 - The controls call a record a workflow, as today's do, and the DAG's panel is named "Workflow", as today's extension is ([Client-drawn DAG](Rewrite-1.3#proposal)), since both name the user's board ([Glossary](Glossary)).
 - The workflows menu names the record by its key rather than by the board's name, which no storage plugin keys a record on.
   The dock's bar shows the board's name right before the plugin's controls ([The dock's navbar](Rewrite-1.2.5#the-docks-own-parts)).
-  Core's basic frontend heads its toolbar with the board's name and draws the workflows menu at the toolbar's end ([Drawing the board](Rewrite-1.1.8#cores-basic-frontend)).
+  Core's basic frontend heads its toolbar with the board's name and draws the workflows menu on the toolbar's right, before Undo, Redo and Options ([Drawing the board](Rewrite-1.1.8#cores-basic-frontend)).
   So both show the name and the key, since they name different things: the user renames the board at any time, while the key stays fixed.
 - A row of the workflows menu opens its record in place, since a control has no second action, while the dialog behind "All workflows…" keeps the link that opens a record in a new tab.
 - The search over records lives in that dialog alone, as today's second search does, since core's three kinds of control hold no text field, and a menu holds a fixed set of rows, so the workflows menu loads no more rows as it scrolls ([Plugins](Rewrite-1.1.12#storage)).
