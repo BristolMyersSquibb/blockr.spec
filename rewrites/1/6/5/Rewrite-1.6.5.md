@@ -99,11 +99,12 @@ What changes for an app script, each change argued on the page that it links:
   That holds as well for a loader of the script's own that wraps `rack_loader()`, such as one that keeps the script's board where the URL names no record, since that board is what such a URL opens now.
 - The blockr option `session_mgmt_backend` becomes `storage_backend`, which takes `"pins"`, its default, or a service's URL, where today's holds a backend or a function that returns one ([The storage API](Rewrite-1.6.1#choosing-the-backend)).
   A script drops it where its value is `user_pins_board()`, `pins::board_local()`, or a function of the script's own that does what `user_pins_board()` does: a board on the visitor's key on Connect, and a local board elsewhere.
-  A script that sets it to `pins::board_folder()` sets the blockr option `storage_folder` to that folder instead, which R then serves wherever it runs, Connect included ([The storage API](Rewrite-1.6.1#the-folder-backend)).
+  On Connect, the script's deployment sets the blockr option `pins_backend` to `"connect"` instead, since R refuses to start there without it (Deployments, below).
+  A script that sets it to `pins::board_folder()` sets the blockr option `pins_backend` to that board instead, which R then serves wherever it runs, Connect included ([The storage API](Rewrite-1.6.1#the-folder-backend)).
   A script may set it to a board on the app's own Connect key, such as `pins::board_connect`, which today's README gives for one store that every visitor shares.
   Such a script drops it, and its deployment changes as Deployments says (below).
   A script that sets it to a backend of its own, of class `rack_backend`, names in `storage_backend` a service that speaks the storage API instead ([The storage API](Rewrite-1.6.1#a-deployments-own-service)).
-- The function `user_pins_board()` goes, since R picks the pins board itself, a board on the visitor's key on Connect or a pins folder ([The storage API](Rewrite-1.6.1#serving-the-api-from-r)).
+- The function `user_pins_board()` goes, since the blockr option `pins_backend` names the pins backend: Connect's pins on the visitor's key, or a pins folder board ([The storage API](Rewrite-1.6.1#choosing-the-backend)).
 - The function `avatar_navbar_item()` goes, since the avatar is one of the plugin's storage controls, with the id `avatar` ([The controls and dialogs](Rewrite-1.6.3#the-avatar)).
   A dock app that appends it to its navbar appends blockr.dock's `navbar_storage("avatar")` instead, as in `c(default_navbar(), navbar_storage("avatar"))` ([The dock's navbar](Rewrite-1.2.5#app-scripts-from-today)).
 - The rack layer's exports go, since the storage API takes their place ([The storage API](Rewrite-1.6.1#the-operations)): `as_rack_id()`, `new_rack_id()`, `new_rack_record()`, and every function whose name starts with `rack_` but `rack_loader()` (above).
@@ -115,16 +116,18 @@ What changes for an app script, each change argued on the page that it links:
 
 ### Deployments
 
-- On Connect, a deployment that saves for its visitors associates a Visitor API Key integration with the app, and sets the integration's maximum role to Publisher.
+- On Connect, a deployment that saves for its visitors sets the blockr option `pins_backend` to `"connect"`, associates a Visitor API Key integration with the app, and sets the integration's maximum role to Publisher.
+  It sets `pins_backend` in the app's settings, as the environment variable `BLOCKR_PINS_BACKEND`, or in the script.
+  R refuses to start on Connect without it ([The storage API](Rewrite-1.6.1#choosing-the-backend)).
   Its visitors need the Publisher role too ([The Connect backend](Rewrite-1.6.2#what-a-visitors-role-allows)).
   On Connect's default roles, a key at the Viewer role creates no content ([Role permissions](https://docs.posit.co/connect/admin/user-management/role-permissions/)), so a visitor whose key is capped at Viewer saves downloads alone.
   A cap at Publisher gives the plugin all that it does, while a higher cap would put an administrator's rights in R's process, which holds the key ([The Connect backend](Rewrite-1.6.2#what-a-visitors-role-allows)).
   So the migration notes raise the maximum role that today's README sets to Viewer (Today), to Publisher and no higher.
 - A deployment on Connect without that integration saves today under the publisher's account, through the app's own key (Today).
-  After the switch, its visitors have no backend until the integration is associated ([The controls and dialogs](Rewrite-1.6.3#without-a-backend)).
-  An app that is open to anyone without a login gets no visitor's key at all ([The Connect backend](Rewrite-1.6.2#the-visitors-key)), so its visitors save downloads alone, unless it sets `storage_folder` or runs a service of its own.
+  After the switch, R fails the once-per-page request with a message that names the missing integration, and the deployment's visitors have no backend until the integration is associated ([The controls and dialogs](Rewrite-1.6.3#without-a-backend)).
+  An app that is open to anyone without a login gets no visitor's key at all ([The Connect backend](Rewrite-1.6.2#the-visitors-key)), so its visitors save downloads alone, unless it sets `pins_backend` to a pins folder board or runs a service of its own.
   Its records stay under the publisher's account, for the deployment to sort out by hand.
-  A deployment that needs one store that every visitor shares, as such an app's visitors share one today, sets `storage_folder` to a folder on a disk that every R process of the app reaches, or runs a service of its own ([The storage API](Rewrite-1.6.1#the-folder-backend)).
+  A deployment that needs one store that every visitor shares, as such an app's visitors share one today, sets `pins_backend` to a pins folder board whose folder lies on a disk that every R process of the app reaches, or runs a service of its own ([The storage API](Rewrite-1.6.1#the-folder-backend)).
 - A deployment that keeps the records that its visitors saved today converts them with `convert_file()`, after which they open (Records and files saved today).
 
 ### The migration notes

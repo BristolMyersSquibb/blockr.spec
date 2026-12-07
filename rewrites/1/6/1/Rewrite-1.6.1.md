@@ -135,11 +135,15 @@ It gives the last six where its capabilities say so.
 - A service that speaks the storage API is the main backend going forward, and the one that production deployments need is built outside this rewrite.
   Until it exists, the apps on Connect save through R, which serves the API on pins there, as it does on a pins folder for demos, examples and an easy setup.
 - The blockr option `storage_backend` is `"pins"`, its default, or the URL of a service that speaks the API, so that a database, S3 or other storage, such as the PocketBase that [blockr.session#27](https://github.com/BristolMyersSquibb/blockr.session/issues/27) asks for, sits behind a service of the deployment's own, in any language, which also keeps the credentials of that storage out of the browser.
-- Where it is `"pins"`, R serves the API on pins, on the first of these boards that applies:
-  1. The pins folder that the blockr option `storage_folder` names, wherever R runs, Connect included (below).
-  2. Off Connect, `pins::board_local()` (below).
-  3. On Connect, a board on the visitor's key ([The Connect backend](Rewrite-1.6.2#the-visitors-key)), while the plugin has no backend for a visitor without a key ([The controls and dialogs](Rewrite-1.6.3#without-a-backend)).
-- No setting is guessed: as the app starts, blockr.storage refuses a value of `storage_backend` other than `"pins"` or a URL, `storage_folder` beside a URL, and `storage_tag` where R serves no Connect backend, beside a URL or `storage_folder` or off Connect, so that a setting of blockr.storage that would do nothing fails rather than being ignored (notes).
+- If it is `"pins"`, R serves the API on the pins backend that the blockr option `pins_backend` names:
+  1. A pins folder board, such as one that `pins::board_folder()` makes, wherever R runs, Connect included (below).
+  2. On Connect alone, the string `"connect"`, for Connect's pins on the visitor's own key ([The Connect backend](Rewrite-1.6.2#the-visitors-key)).
+- If `pins_backend` is unset, R serves the API on `pins::board_local()` off Connect (below), and refuses to start on Connect.
+  So where R runs decides only what R refuses, and no app switches its store without saying so.
+- A board goes only into an R option, since an environment variable holds a string.
+  The string `"connect"` also goes into the environment variable `BLOCKR_PINS_BACKEND`, which a Connect app sets in its settings.
+  R refuses a board of any other kind, such as one on S3, until each kind has an issue and tests of its own.
+- No setting is guessed: as the app starts, blockr.storage refuses a value of `storage_backend` other than `"pins"` or a URL, a `pins_backend` beside a URL, and `storage_tag` if `pins_backend` is not `"connect"`, so that a setting of blockr.storage that would do nothing fails rather than being ignored (notes).
   Nothing reads today's `session_mgmt_backend` and `session_connect_tag`, so a script that still sets them runs as though it did not ([State in JS](Rewrite-1#migration)).
 - R makes this choice in its reply to the once-per-page request (below), so that the plugin asks R once as the page starts.
   Reading `storage_backend` through `core.blockrOption()` would cost a request to R of its own, ahead of that one ([Board options and blockr options](Rewrite-1.1.13#blockr-options)).
@@ -156,12 +160,12 @@ It gives the last six where its capabilities say so.
 | Reply | Where |
 |---|---|
 | `{ backend: "service", url }`, with the URL that `storage_backend` gives | That blockr option is a URL |
-| `{ backend: "folder" }`, for the folder backend (below) | The blockr option `storage_folder` names a folder, or R runs off Connect |
-| `{ backend: "none", missing: "integration" }` | R runs on Connect, and no Visitor API Key integration is associated with the app, as on an app open to anyone without a login, with which Connect associates none |
-| `{ backend: "none", missing: "sign_in" }` | R runs on Connect, and the visitor is not signed in |
-| `{ backend: "connect" }` | R runs on Connect, and it exchanged the visitor's session token for a key, which it keeps |
+| `{ backend: "folder" }`, for the folder backend (below) | The blockr option `pins_backend` gives a pins folder board, or is unset off Connect |
+| `{ backend: "connect" }` | The blockr option `pins_backend` is `"connect"`, and R exchanged the visitor's session token for a key, which it keeps |
 
-- How R tells these cases apart on Connect is [The Connect backend](Rewrite-1.6.2#the-visitors-key)'s.
+- If `pins_backend` is `"connect"` and R gets no key for the visitor, the request fails with a message that says why ([The Connect backend](Rewrite-1.6.2#the-visitors-key)).
+  The option asks for Connect's pins on the visitor's own key, so R never replies that there is no backend.
+  Core shows the failure as a notification of the plugin ([Notifications, logging and tracing](Rewrite-1.1.14#notifications)), and the plugin has no backend until the next board opens ([The controls and dialogs](Rewrite-1.6.3#without-a-backend)).
 - Every reply also holds `drafts`, how many seconds after a change the plugin checks the board for a draft, or `false` where the blockr option `storage_drafts` turns drafts off, and `draft_ttl`, how many days a draft lives after its last write, which the blockr option `storage_draft_ttl` gives ([Drafts in the browser](Rewrite-1.6.4#writing-a-draft)).
 - Where the reply names `connect` or `folder`, the client sends every operation to R (below), and the two differ for the plugin only in whether anyone signs in.
 - The plugin waits for the reply in its `storage.load()` only where the URL names a record, and otherwise resolves at once and draws its controls once the reply comes.
@@ -198,9 +202,10 @@ It gives the last six where its capabilities say so.
 
 ### The folder backend
 
-- Where `storage_backend` is `"pins"`, R serves the storage API on the pins folder that the blockr option `storage_folder` names, as `session_mgmt_backend = pins::board_folder()` does today, wherever R runs, Connect included, or else, where R runs off Connect, on `pins::board_local()`, as today's `user_pins_board()` falls back to a local board.
+- If `storage_backend` is `"pins"`, R serves the storage API on the pins folder board that the blockr option `pins_backend` gives, as `session_mgmt_backend = pins::board_folder()` does today, wherever R runs, Connect included.
+  If `pins_backend` is unset, R serves it on `pins::board_local()` off Connect, as today's `user_pins_board()` falls back to a local board.
 - Every visitor of an app shares that one folder, as today's local board is shared, so that it suits demos, examples and an easy setup, while a deployment for many visitors uses Connect or a service of its own.
-  On Connect, `storage_folder` gives the visitors of an app one store that they all share, as the board on the publisher's account that today's README offers does, where the folder lies on a disk that every R process of the app reaches (notes).
+  On Connect, a pins folder board in `pins_backend` gives the visitors of an app one store that they all share, as the board on the publisher's account that today's README offers does, if its folder lies on a disk that every R process of the app reaches (notes).
 - It writes each version under the pin tag `blockr-board`, as the Connect backend does ([The Connect backend](Rewrite-1.6.2#records-as-pins)), and lists and reads only the pins that carry that tag, as today's methods do with today's tag, `blockr-session` ([R/pins.R#L133-L144](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/pins.R#L133-L144)).
   So a pin that today's blockr.session saved in the folder is no record to it ([Records, links and app scripts across the switch](Rewrite-1.6.5#records-and-files-saved-today)).
 - It knows no visitor, even on Connect, so its `user` gives the user under whom R runs, from `Sys.info()`, who owns every record in it, each `writable`, while its capabilities give `saving` and `versioning` alone.
@@ -252,7 +257,7 @@ On `js-state`, at `cc9d457`, R answers every request from one queue, one at a ti
 So a request finds no Shiny session through `shiny::getDefaultReactiveDomain()`, with which it could give the API in R a URL of its own through Shiny's `session$registerDataObj()`.
 Handing requests a way to register one would take a reserved argument in core that blockr.storage alone would use, while the plugin's requests reach R already.
 A message on the websocket holds at most the blockr option `max_message_size`, 4 MiB by default, while the transport posts a request's body over HTTP and serves a large body of a reply from a URL ([R/shiny-transport.R#L23-L34](https://github.com/BristolMyersSquibb/blockr.core/blob/cc9d457bf6cd736fe551f6061d768c35b5aa5e83/R/shiny-transport.R#L23-L34), [R/shiny-transport.R#L387-L399](https://github.com/BristolMyersSquibb/blockr.core/blob/cc9d457bf6cd736fe551f6061d768c35b5aa5e83/R/shiny-transport.R#L387-L399)).
-Connect runs a process of its own for each session of an app where *Max connections per process* is 1 ([State in JS](Rewrite-1#proposal)), so the folder that `storage_folder` names on Connect lies on a disk that every process of the app reaches and that outlives a deploy, which is the administrator's to give.
+Connect runs a process of its own for each session of an app where *Max connections per process* is 1 ([State in JS](Rewrite-1#proposal)), so the folder of the board that `pins_backend` gives on Connect lies on a disk that every process of the app reaches and that outlives a deploy, which is the administrator's to give.
 Shiny refuses any HTTP request larger than `shiny.maxRequestSize`, 5 MiB by default, with status 413, so a board larger than that saves through R, on Connect or on a pins folder, only where the app raises that option.
 Leaving Shiny brings a server of our own ([Roadmap](Roadmap#a-server-of-our-own)), which can host or route the storage API itself, so that R may then serve it over HTTP, as a service does.
 
