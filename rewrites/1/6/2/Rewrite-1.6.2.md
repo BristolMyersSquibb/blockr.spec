@@ -2,7 +2,7 @@
 Status: settled on 2026-12-01. Design for [Record storage as a plugin](Rewrite-1.6).
 
 One of the design pages of blockr.storage ([Record storage as a plugin](Rewrite-1.6)): how R serves the storage API on Connect, with the key that it exchanges for the visitor's session token, what the visitor's role on Connect allows, the calls to Connect's API behind each operation, the pins that hold records, which R writes and reads itself under a pin tag of their own, the Connect tag, sharing and the search of users and groups, the fixtures that its tests run against, and what building it checks on a Connect server.
-It shapes the issues of [Record storage as a plugin](Rewrite-1.6#work) that pass a plugin's request function the headers of the HTTP request that opened the session, [blockr.core#924](https://github.com/BristolMyersSquibb/blockr.core/issues/924), exchange the visitor's session token for a key, [blockr.storage#5](https://github.com/BristolMyersSquibb/blockr.storage/issues/5), and serve the storage API from R on Connect, [blockr.storage#7](https://github.com/BristolMyersSquibb/blockr.storage/issues/7).
+It shapes the issues of [Record storage as a plugin](Rewrite-1.6#work) that let a plugin's request function read the headers of the HTTP request that opened the session, [blockr.core#924](https://github.com/BristolMyersSquibb/blockr.core/issues/924), exchange the visitor's session token for a key, [blockr.storage#5](https://github.com/BristolMyersSquibb/blockr.storage/issues/5), and serve the storage API from R on Connect, [blockr.storage#7](https://github.com/BristolMyersSquibb/blockr.storage/issues/7).
 The issues that add the sharing settings, offer the controls without a backend and write the user guide rely on it too: [blockr.storage#9](https://github.com/BristolMyersSquibb/blockr.storage/issues/9), [blockr.storage#10](https://github.com/BristolMyersSquibb/blockr.storage/issues/10) and [blockr.storage#13](https://github.com/BristolMyersSquibb/blockr.storage/issues/13).
 The operations are [The storage API](Rewrite-1.6.1)'s, and so is how R answers them as the plugin's requests ([The storage API](Rewrite-1.6.1#serving-the-api-from-r)), while the dialog in which a user shares a record is [The controls and dialogs](Rewrite-1.6.3#the-dialogs)'s.
 
@@ -40,28 +40,36 @@ Its README has the integration cap keys at Viewer, which it calls enough for rea
 
 ### The visitor's key
 
-On Connect, where the blockr option `storage_backend` is `"pins"` and `storage_folder` is unset, R's function for the request `backend` takes these steps, each call on the content's own key, `CONNECT_API_KEY`:
+If the blockr option `pins_backend` is `"connect"`, R's function for the request `backend` takes these steps, each call on the content's own key, `CONNECT_API_KEY`:
 
 1. It lists the integrations that are associated with the app, through `GET /v1/content/{guid}/oauth/integrations/associations`.
-   It replies `{ backend: "none", missing: "integration" }` where none of them has the template `connect`, the Visitor API Key integration, which gives keys to Connect's own API.
-2. It replies `{ backend: "none", missing: "sign_in" }` where the headers name no user in `Shiny-Server-Credentials`, which Connect sets for a visitor who is signed in.
+   It fails if none of them has the template `connect`, the Visitor API Key integration, which gives keys to Connect's own API.
+2. It fails if Shiny's session names no user, since Connect names one only for a visitor who is signed in.
 3. It posts the visitor's session token to Connect's `/__api__/v1/oauth/integrations/credentials`, as a token exchange of [RFC 8693](https://datatracker.ietf.org/doc/html/rfc8693) that requests `urn:posit:connect:api-key`, as connectapi's `get_oauth_credentials()` does ([R/get.R#L803-L828](https://github.com/posit-dev/connectapi/blob/7c4683625ef05b0f233a525195f1893608ed9636/R/get.R#L803-L828)).
    Where the app has more than one integration, as an app that also reaches a database through one has, it names the Visitor API Key integration in `audience`, which Connect then needs ([OAuth integrations](https://docs.posit.co/connect/user/oauth-integrations/)).
+   It fails if Connect passed no session token.
+   It fails as well if Connect gives no key for the token, and its message then gives Connect's status and error.
 4. It keeps the key in its process, under the visitor's session token, and replies `{ backend: "connect" }`.
 
-The replies are those of [The storage API](Rewrite-1.6.1#the-once-per-page-request), and where the plugin gets no backend, its status says which of the two is missing ([The controls and dialogs](Rewrite-1.6.3#without-a-backend)).
+The reply is that of [The storage API](Rewrite-1.6.1#the-once-per-page-request).
+The option asks for Connect's pins on the visitor's own key, so a missing integration or sign-in is a fault of the deployment.
+In either case, the request fails with a message that names the fix, rather than replying that there is no backend.
+Core shows the message as a notification of the plugin ([Notifications, logging and tracing](Rewrite-1.1.14#notifications)), and the plugin has no backend until the next board opens ([The controls and dialogs](Rewrite-1.6.3#without-a-backend)).
 
-- R's functions read the token and the user from the headers of the HTTP request that opened the session, which core passes them in the reserved argument `headers`, as the transport gives them, so that reading them needs nothing of Shiny's session ([Plugins](Rewrite-1.1.12#a-plugins-requests)).
-- The function of each operation takes the key that the process keeps under the session's token, and exchanges the token itself where the process keeps none, as `backend` does.
+- R's functions read the token from the header `Posit-Connect-User-Session-Token` of the HTTP request that opened the session, and the user from Shiny's session.
+  The session holds that request in `session$request`, and the user in `session$user`, which Shiny takes from the header `Shiny-Server-Credentials`.
+  R's functions find the session with core's `get_session()`, since core runs a plugin's request inside the page's Shiny session ([blockr.core#928](https://github.com/BristolMyersSquibb/blockr.core/pull/928)).
+- The function of each operation takes the key that the process keeps under the session's token, and exchanges the token itself if the process keeps none, as `backend` does.
+  It fails with the storage API's `unauthorized` if it gets no key.
 - Connect has added a Visitor API Key integration by default since 2025.05.0, and the app's owner associates it with the app ([Obtaining a visitor API key](https://docs.posit.co/connect/user/oauth-integrations/#obtaining-a-visitor-api-key), [Posit Connect 2025.05.0](https://docs.posit.co/connect/news/#posit-connect-2025.05.0)).
   The exchange needs Connect 2025.01.0 or later, and `audience` needs 2025.07.0, as connectapi checks ([R/connect.R#L1034](https://github.com/posit-dev/connectapi/blob/7c4683625ef05b0f233a525195f1893608ed9636/R/connect.R#L1034), [R/get.R#L811-L813](https://github.com/posit-dev/connectapi/blob/7c4683625ef05b0f233a525195f1893608ed9636/R/get.R#L811-L813)).
   So R leaves `audience` out where the app has that integration alone.
-- Connect associates no Visitor API Key integration with an app that is open to anyone without a login, so its visitors get no key, and the plugin has no backend there (notes).
+- Connect associates no Visitor API Key integration with an app that is open to anyone without a login, so its visitors get no key, and the request `backend` fails there (notes).
 - The key carries only the visitor's own rights, at the lesser of the visitor's role and the role that the integration caps it at ([Connect API integrations](https://docs.posit.co/connect/admin/integrations/oauth-integrations/connect/)).
 - No reply carries the key, so the browser never holds it, and R calls Connect at the address that `CONNECT_SERVER` gives, which may be one that only R reaches (notes).
 - The key lives as long as the R process that asked for it, since Connect deletes it as that process exits (notes), and so does what the process keeps of it.
 - The app's own Connect key, which today's `user_pins_board()` takes where the visitor has no key, goes, since every visitor saves under the publisher's account on it, and so lists, opens and overwrites the records of all the others (notes).
-  A deployment that wants one store that every visitor shares sets the blockr option `storage_folder` instead ([The storage API](Rewrite-1.6.1#the-folder-backend)), and the Roadmap places calls on such a key with a server of our own ([Roadmap](Roadmap#a-server-of-our-own)).
+  A deployment that wants one store that every visitor shares sets the blockr option `pins_backend` to a pins folder board instead ([The storage API](Rewrite-1.6.1#the-folder-backend)), and the Roadmap places calls on such a key with a server of our own ([Roadmap](Roadmap#a-server-of-our-own)).
 
 ### What a visitor's role allows
 
@@ -195,7 +203,8 @@ In pins 1.4.2, `pin_versions()` asks Connect for the bundles of a content item w
 Today's save uploads a temporary file, so a pin saved today names its file at random, such as `file745265fc9d34b.json` ([R/rack.R#L466-L474](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/rack.R#L466-L474)), where `add_version` names it after the key.
 So `read_version` takes the file's name from `data.txt`.
 
-On `js-state`, at `f139384`, R calls a plugin's request function with its args, `reads` and `file` alone, so the function has no way to the headers of the request that opened the session, which carry the visitor's session token, but through Shiny's session.
-The issue [blockr.core#924](https://github.com/BristolMyersSquibb/blockr.core/issues/924) changes this.
+On `js-state`, since [blockr.core#928](https://github.com/BristolMyersSquibb/blockr.core/pull/928), R runs a plugin's request function inside the page's Shiny session.
+There, core's `get_session()` finds the session, and `session$request` holds the headers of the request that opened it.
+That settled [blockr.core#924](https://github.com/BristolMyersSquibb/blockr.core/issues/924) without the reserved argument `headers` that the issue asked for.
 
 </details>

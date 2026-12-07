@@ -184,10 +184,14 @@ For a record that the user owns, saved five minutes ago, with two drafts waiting
 
 ### Without a backend
 
-- The plugin has no backend where R would serve Connect's pins to a visitor without a key, such as one who is not signed in, where a service refuses with `unauthorized`, and where a service speaks a version of the storage API that the plugin does not, which a notification names ([The storage API](Rewrite-1.6.1#the-operations)).
+- The plugin has no backend if R fails the once-per-page request.
+  R does so on Connect for a visitor without a key, such as one who is not signed in ([The Connect backend](Rewrite-1.6.2#the-visitors-key)).
+  The plugin has none either if a service refuses with `unauthorized`, or speaks a version of the storage API that the plugin does not, which a notification names ([The storage API](Rewrite-1.6.1#the-operations)).
   Its controls are then Save, which saves a download as core's Save does, Open, which opens an upload, and "New workflow", beside the drafts button.
 - A status says why no records show.
-  Its tooltip names what is missing, as the reply to the once-per-page request names it ([The storage API](Rewrite-1.6.1#the-once-per-page-request)): a Connect sign-in, the app's Visitor API Key integration on Connect, which the app's owner can add only where the app requires a login, or a sign-in to the service.
+  Its tooltip names a missing sign-in to the service.
+  On Connect, R fails the once-per-page request with a message that names what is missing, and core shows that message as a notification ([The storage API](Rewrite-1.6.1#the-once-per-page-request)).
+  What is missing there is a Connect sign-in, or the app's Visitor API Key integration, which the app's owner can add only if the app requires a login.
   Where the service gives its `sign_in`, a button "Sign in" beside the status opens it in a new tab, since a status runs nothing ([The storage API](Rewrite-1.6.1#who-the-user-is)).
   As the user comes back to the page after signing in there, the plugin asks the backend's `user` again, so that the records and the controls come back without a reload.
 - Where the backend's capability `saving` is false, as on Connect for a key with the Viewer role, whether the visitor's role or the cap of the app's integration gives it ([The Connect backend](Rewrite-1.6.2#what-a-visitors-role-allows)), the controls list and open records as with a backend, while Save saves a download, whichever record is open.
