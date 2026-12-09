@@ -74,16 +74,18 @@ interface Draft {
   A page that opens another board leaves the draft of the board before in place, and the drafts button counts that draft with the others.
 - The draft's id is its only key.
   The board's id, the record's key and the URL would not do as keys: two pages on one record share all three, every New opens the board that R sent under the same id, and the URL changes as records open and save.
-- The plugin keeps the text that `core.store.save()` writes for the board as it opened, once every plugin's `start` has run on it (notes), and again once a save lands.
+- The plugin records `core.store.lastUndoStep()` for the board as it opened, once every plugin's `start` has run on it (notes), and again once a save lands ([Board updates](Rewrite-1.1.2#undo)).
   So a board that nobody has changed leaves no draft, whether R sent it or a record held it.
-- The plugin tells whether the board changed as Save tells it ([The storage API](Rewrite-1.6.1#records-and-versions)): first by the board object, which the store replaces at every step, and then, where the object is new, by the board's text (notes).
-- Each time the plugin checks the board, it writes the board's text as the board's draft, where the board holds a block and its text differs from the text that the plugin keeps.
-  It writes nothing where the draft holds that text already.
+- The board holds unsaved work while the number differs from the one that the plugin recorded.
+  A step that undo does not take back, such as a switch of views or a message of the assistant, does not change the number, so it leaves no draft (notes).
+- Each time the plugin checks the board, it writes the board's text as the board's draft, if the board holds a block and unsaved work.
+  It writes nothing if the draft holds that text already.
   So where another page deleted the draft, as a page without the Web Locks API may (below), the plugin writes it again the next time it checks the board, as long as the board still holds that work (notes).
-- Where the board's text is the kept text again, as after an undo back to it, the plugin deletes the draft, since no work is unsaved.
+- If the number is the recorded one again, as after an undo back to the save, the plugin deletes the draft, since no work is unsaved.
   It does the same where the board holds no block, which leaves nothing to restore.
   The save status then says again how long ago the open version was saved.
-- The plugin keeps no text for a draft that it restores, since the work that the draft holds is saved nowhere else, so the work stays in a draft until a save lands.
+- The plugin does not record a number for a draft that it restores, since the work that the draft holds is saved nowhere else.
+  So the board holds unsaved work, and the work stays in a draft, until a save lands.
   Save then adds a version, since the restored board is no version that the plugin opened or saved ([The storage API](Rewrite-1.6.1#records-and-versions)).
 - The plugin also checks the board as the page hides, on `visibilitychange`, since a browser may end a hidden page without warning.
   It checks the board again as the page shows, so that a draft that another page deleted meanwhile comes back once its own page is in use again.
@@ -163,8 +165,8 @@ So the browser keeps one storage for every content item on a server, since it ke
 That adds little, since a page on the same server can already frame this app and read what it shows while the user has it open.
 The plugin keys a draft on the page's path, so that two apps on one server keep their drafts apart, while an app reached both under its GUID and under its vanity path keeps two sets.
 
-The plugin takes the text that it compares a board with once every plugin's `start` has run on that board, since a `start` may change the board as it opens, as the DAG's gives a position to each block that lacks one ([The DAG's state](Rewrite-1.3.1#starting-on-a-board)).
-Taken before that, the text of the board that R sent would differ from the board the first time that the plugin checks it, and every page that opened that board would leave a draft.
+The plugin records the number once every plugin's `start` has run on the board, since a `start` may change the board as it opens, as the DAG's gives a position to each block that lacks one ([The DAG's state](Rewrite-1.3.1#starting-on-a-board)).
+Recorded before that, the number would differ the first time that the plugin checks the board if such a change takes an undo step, and every page that opened that board would leave a draft.
 Today's first tick takes its hash at the session's first flush, before the user can have changed anything ([R/draft.R#L79-L93](https://github.com/BristolMyersSquibb/blockr.session/blob/66d950549a905066a2860c1d39da1cf6cf320bc8/R/draft.R#L79-L93)).
 
 The page draws a draft's id from random bytes, as blockr.core draws its UUIDs, since `crypto.randomUUID()` exists only in a secure context, which a page served over plain HTTP to a host other than localhost lacks ([srcts/store/ids.ts#L107-L111](https://github.com/BristolMyersSquibb/blockr.core/blob/6141ff4d28cf6ed1d782b1c797612dcb1056f36e/srcts/store/ids.ts#L107-L111)).
@@ -178,11 +180,18 @@ Without the Web Locks API, a page that stays hidden while another page deletes i
 So where the browser closes first, a discarded draft stays discarded, as the user asked in the other page, and a restored one lives on in the copy that the restoring page wrote.
 
 The store never changes a board in place ([State in JS](Rewrite-1#principles)).
-So where `core.store.board()` returns the object that the plugin read when it last checked the board, as when the page hides or shows with no change since, the plugin needs neither `core.store.save()` nor a comparison.
-Nor does it where `core.store.board()` returns the object that the plugin kept as the board opened or as a save landed, which holds no unsaved work ([The storage API](Rewrite-1.6.1#records-and-versions)).
-In the first case, where the board holds unsaved work, the plugin only checks that the board's draft is still in the browser, by one read of its id.
-The store's count of steps, which gives each block and each plugin its edit id ([Board updates](Rewrite-1.1.2#the-store)), would tell that a step was taken as cheaply as the board object does.
-Neither tells that an undo or the user took an edit back, since an undo is a step with a number of its own, so the plugin compares the text where the object is new.
+So if `core.store.board()` returns the object that the plugin read at its last check, as when the page hides or shows with no change since, the board has not changed.
+If that board holds unsaved work, the plugin then only checks that the board's draft is still in the browser, by one read of its id.
+Comparing numbers costs nothing that grows with the board, so a check needs `core.store.save()` only to write a draft.
+The board object and the store's count of steps ([Board updates](Rewrite-1.1.2#the-store)) would tell that the board took a step, but not that an undo took the step back.
+An undo is a step too, with a number of its own.
+The board's text would tell that an undo took the step back, but it would also count a step that undo does not take back as unsaved work, as in this case ([blockr.core#989](https://github.com/BristolMyersSquibb/blockr.core/issues/989)):
+
+1. The assistant edits a block.
+2. The assistant adds its reply, a step that undo does not take back.
+3. The user undoes the edit.
+
+The board's text then differs from the text at the opening by the reply, although undo has nothing left to take back.
 
 IndexedDB has no expiry of its own.
 Chromium-based browsers can expire a whole storage bucket, opened with `expires` ([Storage Buckets](https://wicg.github.io/storage-buckets/)), but no other browser has storage buckets, and they exist only in a secure context.

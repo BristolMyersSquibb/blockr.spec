@@ -3,7 +3,7 @@ Status: settled on 2026-10-28. Design for [Client-owned board state](Rewrite-1.1
 
 One of the API proposals for the client-owned board ([Client-owned board state](Rewrite-1.1)): how the board changes, core's objects and the state of its plugins alike.
 It builds on the [board objects proposal](Rewrite-1.1.1) and shapes the store ([blockr.core#432](https://github.com/BristolMyersSquibb/blockr.core/issues/432)), the command registry ([blockr.core#433](https://github.com/BristolMyersSquibb/blockr.core/issues/433)), reading a JSON board in R ([blockr.core#429](https://github.com/BristolMyersSquibb/blockr.core/issues/429)), locking a board ([blockr.core#434](https://github.com/BristolMyersSquibb/blockr.core/issues/434)), starting core again as a board opens ([blockr.core#497](https://github.com/BristolMyersSquibb/blockr.core/issues/497)), leaving board option values out of undo and redo ([blockr.core#503](https://github.com/BristolMyersSquibb/blockr.core/issues/503)), plugins in the store ([blockr.core#504](https://github.com/BristolMyersSquibb/blockr.core/issues/504)), refusing a board that holds a value its schema refuses ([blockr.core#509](https://github.com/BristolMyersSquibb/blockr.core/issues/509)) and keeping an `update`'s append to an array that the delta appends to as well ([blockr.core#513](https://github.com/BristolMyersSquibb/blockr.core/issues/513)), each an item in the Work list of [Client-owned board state](Rewrite-1.1#work).
-It shapes one undo history for the steps of every origin too ([blockr.core#608](https://github.com/BristolMyersSquibb/blockr.core/issues/608)), appending, prepending and inserting a block through batches ([blockr.core#695](https://github.com/BristolMyersSquibb/blockr.core/issues/695)), and the `notifier` of the store's and the command registry's calls ([blockr.core#709](https://github.com/BristolMyersSquibb/blockr.core/issues/709)).
+It shapes one undo history for the steps of every origin too ([blockr.core#608](https://github.com/BristolMyersSquibb/blockr.core/issues/608)), the limit of that history and the number of its last undo step ([blockr.core#989](https://github.com/BristolMyersSquibb/blockr.core/issues/989)), appending, prepending and inserting a block through batches ([blockr.core#695](https://github.com/BristolMyersSquibb/blockr.core/issues/695)), and the `notifier` of the store's and the command registry's calls ([blockr.core#709](https://github.com/BristolMyersSquibb/blockr.core/issues/709)).
 Which blocks a change makes R evaluate is the evaluation proposal ([Evaluation in the client](Rewrite-1.1.10)), how a plugin's state is written to a file is the [serialization proposal](Rewrite-1.1.4), and what a plugin is and which plugins a board holds are [Plugins](Rewrite-1.1.12)'s.
 
 ## What must hold
@@ -66,6 +66,7 @@ interface Store {
   redo(opts?: { notifier?(n: readonly Notification[]): void }): void;   // applies again the step that the last undo took back
   canUndo(origin?: Origin): boolean;
   canRedo(): boolean;
+  lastUndoStep(): number;                                    // the number of the history's last undo step, which a storage plugin compares to find unsaved work (Undo)
 
   readonly plugins: Plugins;                                 // the plugin classes that core registers from the modules that the reply names (Plugins)
   readonly options: Options;                                 // the board options that core registers from the modules that the reply names (Board options and blockr options)
@@ -302,6 +303,33 @@ Steps never merge.
 An input that changes with every keystroke or pointer move, a block's or a plugin's, submits only once the user pauses or lets go, since each submit to a block has R evaluate what is demanded downstream of it and each delta reaches every follower, so a burst of typing is one edit and one step.
 Edits that must undo together are one delta, one command or one batch, such as a `submit()` that sets several args, or a batch that adds a block and links it.
 
+The history keeps the last 1,000 undo steps.
+Once it holds that many, the store drops the oldest whenever the board takes a new undo step.
+Without a limit, the history would grow for as long as the board stays open, and no user takes 1,000 steps back.
+
+The method `store.lastUndoStep()` gives the number of the history's last undo step, or 0 for an empty history.
+A storage plugin records the number when the board opens and when a save lands.
+While the number differs from the one it recorded, the board holds unsaved work ([Drafts in the browser](Rewrite-1.6.4#writing-a-draft)).
+A step's number is the one that the store's count gave it when the board took it.
+When `store.undo()` takes back the last step, the number goes back to what it was before that step.
+When `store.redo()` applies the step again, the step gets its number back, although the store's count gave the undo and the redo numbers of their own.
+A step that does not take an undo step leaves the number as it is, so it does not count as unsaved work.
+
+Given an origin, `store.undo()` can take a step out of the middle of the history.
+A step's number stands for the history up to that step.
+Each step above the one taken out then has other steps below it, so the store gives each of them a new number from its count.
+A redo puts the step back at the end of the history.
+The step gets its own number back if the history is as it was when the undo took the step back, and the number of the redo otherwise.
+So equal numbers mean that the history holds the same undo steps in the same order, apart from those that the store dropped.
+While every undo that takes a step out of the middle names the same origin, the same steps always have the same number.
+Only the assistant's undos give an origin, through the tool `undo_edit` and the slash command `/undo` ([Undoing the assistant's edits](Rewrite-1.4.4#undoing-the-assistants-edits)).
+If undos of two different origins took steps out of the middle, the history could hold the same steps that it held at an earlier time, but under another number.
+A storage plugin would then find unsaved work that is not there, which errs toward keeping work.
+
+Once undo empties a history from which the store dropped steps, the number is that of the newest step that the store dropped, rather than 0, since the board still holds what that step changed.
+The store gives one number rather than a list of the numbers of the history's steps.
+Such a list would no longer match the list recorded at a save once the store drops a step, even after undo brings the board back to the save.
+
 ### Following the board
 
 ```ts
@@ -337,6 +365,15 @@ The store checks a plugin's state against its class's schema only where a patch 
 The inverse of a removal records each entry's place in its collection, so that undo puts it back where it was.
 
 The precedents for expanding in rounds: a tldraw after handler, such as one that deletes a frame when its last child goes, runs "when the outermost store operation completes, so changes made inside them belong to the same transaction and the same undo step" ([tldraw side effects](https://tldraw.dev/sdk-features/side-effects)), and ProseMirror calls a plugin's `appendTransaction` "again with the new state and new transactions" whenever another plugin appends one ([plugin.ts#L34-L40](https://github.com/ProseMirror/prosemirror-state/blob/ffad5d9450a0b93438be53a801deee1a223a81bf/src/plugin.ts#L34-L40)).
+
 VS Code has an extension describe a tool it offers a model in the terms a command uses here, a `modelDescription` and an `inputSchema` ([Language model tools](https://code.visualstudio.com/api/extension-guides/ai/tools)).
+
+An undo step holds the old value of what it changed.
+In Node 24, a step that sets a block's state arg to a small value holds about 860 bytes, so a full history of such steps holds about 0.9 MB.
+A full history of steps that each replace a text of 10,000 characters holds about 11 MB.
+
+VS Code tells whether a file holds unsaved changes in the same way.
+At a save, it records the alternative version id of the file's text model, an id that "will return the same values in the case of undo-redo" ([model.ts#L786-L791](https://github.com/microsoft/vscode/blob/82dcc97e802cf81af78f666840a0cfa0d86c97fb/src/vs/editor/common/model.ts#L786-L791)).
+Once the model's id is the recorded one again, it marks the file as saved ([textFileEditorModel.ts#L712-L719](https://github.com/microsoft/vscode/blob/82dcc97e802cf81af78f666840a0cfa0d86c97fb/src/vs/workbench/services/textfile/common/textFileEditorModel.ts#L712-L719)).
 
 </details>
