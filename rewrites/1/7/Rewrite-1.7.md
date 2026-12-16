@@ -43,7 +43,7 @@ So the new blockr.ui takes its look from today's, roughly, and none of its code.
 | The table preview, a display for core's `tabular_display()` hook, with its render engine | 916 of R, 94 of JS, 322 of CSS | Dropped, so that core's plain table draws every table output until a package above core offers a richer renderer, which an app names in the blockr option `renderers` ([Drawing the board](Rewrite-1.1.8#renderers)) |
 | Asset dependencies and the package's own files | 423 of R | Replaced by the stylesheet that R puts on every page and the files of blockr.ui's bundle, which load with the first UI that draws with blockr.ui ([Building on blockr.ui](Rewrite-1.7.4)) |
 | Fixes to Shiny's behaviour: the recalculating fade, empty input batches, and the gear tray's input binding | 285 of JS | Dropped, unless the Shiny transport needs one, since no Shiny input or output draws the board |
-| On `js-state`, at `79507c4`, the components of core's React SDK, built after React Aria's Tailwind starter kit, with core's Tailwind theme and the parts of React Aria in core's vendor file | 6,473 of TypeScript | Moved to blockr.ui, onto the theme variables in place of Tailwind's palette, while core keeps the hooks over the hosts ([The components of blockr.ui](Rewrite-1.7.3)) |
+| On `js-state`, at `79507c4`, the components of core's React SDK, built after React Aria's Tailwind starter kit, with core's Tailwind theme and the parts of React Aria in core's `vendor-<hash>.js` | 6,473 of TypeScript | Moved to blockr.ui, onto the theme variables in place of Tailwind's palette, while core keeps the hooks over the hosts ([The components of blockr.ui](Rewrite-1.7.3)) |
 
 ## Proposal
 
@@ -60,7 +60,7 @@ Core keeps its React SDK in two entries, so that a UI that binds its values with
 The entry `@blockr/core/react` holds the hooks over the hosts, such as `useValue()` and `useOutput()`, and the helpers `reactModule()` and `outputRenderer()` ([UI modules in JS](Rewrite-1.1.7#react)).
 The entry `@blockr/core/components` holds what reads core's own types and draws with blockr.ui's components, such as the block icon and the status dot ([Drawing the board](Rewrite-1.1.8#the-block-icon-and-the-status-dot)).
 An input of blockr.ui's takes `bound`, an interface that blockr.ui defines and core's `useValue()` returns, so that blockr.ui binds no value itself and core's binding keeps the contract's rules ([The components of blockr.ui](Rewrite-1.7.3#the-interface-bound)).
-The components of core's React SDK on `js-state` move to blockr.ui, and so do the parts of React Aria in core's vendor file and core's Tailwind theme (Today).
+The components of core's React SDK on `js-state` move to blockr.ui, and so do the parts of React Aria in core's `vendor-<hash>.js` and core's Tailwind theme (Today).
 
 Everything that the kit holds is general-purpose, so that any page could draw with it: a component knows no block, and no theme variable names a status.
 What blockr's packages share beyond the kit, such as the block icon, is core's.

@@ -99,8 +99,12 @@ Through an entry of its own, `@blockr/ui/icons`, blockr.ui offers every icon of 
 Each is the icon's shape as data, which the component `Icon` of `@blockr/ui` draws:
 
 ```tsx
+// In the package's vendor file:
+export { Pin } from "@blockr/ui/icons";
+
+// In a module of the package:
 import { Icon } from "@blockr/ui";
-import { Pin } from "@blockr/ui/icons";
+import { Pin } from "./vendor.ts";
 
 <Icon icon={Pin} />
 ```
@@ -119,7 +123,7 @@ The component draws the shape in the colour of the text around it, with Lucide's
 It hides the icon from screen readers unless it is given a label, since what holds an icon names what it does, as a button's label does.
 A board action's `icon` is SVG markup, so core's board actions write theirs with `iconMarkup()` ([Board actions](Rewrite-1.1.16#a-board-action)).
 
-The preset bundles `@blockr/ui/icons` into a package's file of libraries, while it leaves `@blockr/ui` to the page's import map ([Building on blockr.ui](Rewrite-1.7.4#the-build-preset)).
+The preset leaves `@blockr/ui` to the page's import map, but bundles the icons of `@blockr/ui/icons` that a package's vendor file re-exports ([Building on blockr.ui](Rewrite-1.7.4#vendor-files)).
 So each package's build keeps only the icons that the package imports, and the code that draws them is on the page once, in blockr.ui's files.
 A package draws a new icon without a change to blockr.ui, unless Lucide added it after the version that blockr.ui pins, which a release of blockr.ui then bumps.
 Where Lucide renames an icon, it keeps the old name as an alias, as `TriangleAlert` for `TriangleExclamationPoint`, so that the import of a renamed icon still builds.
