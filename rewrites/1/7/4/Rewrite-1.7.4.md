@@ -47,19 +47,22 @@ Core's preset, `@blockr/core/build`, extends blockr.ui's with core's own entry p
 So a package that builds on core spreads core's options alone into its esbuild call, and a package that builds on blockr.ui alone spreads blockr.ui's, while the stylesheet of either imports blockr.ui's preset stylesheet.
 The preset also holds the general helpers of a build.
 The function `staticImports()` lists what each file imports up front, and the vendor check fails a build that puts a library into a file of the package's own code ([State in JS](Rewrite-1#conventions)).
+The function `vendorBundle()` bundles a vendor file of the package into a file of its own, and the plugin `vendorImports()` replaces each import of a vendor file in the package's modules with an import of the vendor file's bundle ([Vendor files](#vendor-files)).
 The function `bundledPackages()` gives the npm packages whose code each file holds, counting a package only where some of its code reached the file, and `inputPackage()` gives the npm package of a path.
 The vendor check reads the names from `bundledPackages()`.
 The function `licenses()` writes the licenses of those packages into `LICENSES` beside the files, with those of the work that a package copied from other projects, such as blockr.ui's fonts ([blockr.ui#154](https://github.com/BristolMyersSquibb/blockr.ui/issues/154)).
 So the vendor check and the `LICENSES` of every package count a package by the same rule.
 The build of blockr.ui needs these helpers, and it needs nothing of core's.
 A package imports them from `@blockr/ui/build`, whichever preset it spreads.
+It passes that preset to `vendorBundle()` as well, since `@blockr/ui/build` cannot import core's preset.
 
 The React half:
 
 1. It leaves each import of React's entry points, `react`, `react/jsx-runtime`, `react-dom` and `react-dom/client`, an import, and each import of `@blockr/ui` and of React Aria's three packages as well.
    Those are `react-aria-components`, with React Aria's components, `react-aria`, with the hooks that the components are built from, and `react-stately`, with the state that the hooks keep.
    The page's import map resolves them to blockr.ui's files ([The bundle](#the-bundle)), so no package's bundle holds React, React Aria or blockr.ui's components.
-   The entry `@blockr/ui/icons` is the exception, which the preset bundles into the package's file of libraries, so that the file holds the icons that the package imports and no others ([The components of blockr.ui](Rewrite-1.7.3#the-icons)).
+   The entry `@blockr/ui/icons` is the exception, which the preset bundles.
+   A vendor file of the package re-exports the icons that the package draws, so that the vendor file's bundle holds those icons and no others ([The components of blockr.ui](Rewrite-1.7.3#the-icons)).
    A package imports React Aria's packages as any code written with React Aria does.
    Core's menu of board actions, for one, draws React Aria's `TextField`, `Input` and `Separator`, and the Edit board plugin reads its `TableStateContext`.
    React Aria's `Table` runs hooks in each of its cells.
@@ -107,6 +110,31 @@ The Tailwind half:
    It fails another package's build whose code names a class under `bk:`, which blockr.ui alone writes ([Prefixes](#prefixes)), and any build that runs another version of Tailwind than the one that blockr.ui is written for.
    It fails another package's build whose stylesheet sets a variable under `--bk-`, since blockr.ui's stylesheet alone sets the defaults, and R writes the values of the frontend and of the app from their themes ([The theme variables](Rewrite-1.7.2#where-the-values-are-set)).
 
+### Vendor files
+
+A vendor file is a file of the package's own that only re-exports what the package uses from other projects, as `export { graphlib, layout } from "@dagrejs/dagre";`.
+It is a script, such as `vendor.ts`, or a stylesheet, such as `vendor.css`.
+The package's modules import those libraries from the vendor file, since the vendor check fails a build of the modules that puts code from `node_modules` into their files ([The build preset](#the-build-preset)).
+A module's script imports vendor scripts, and its stylesheet imports vendor stylesheets with `@import`.
+A package's build treats its vendor files by four rules ([blockr.ui#182](https://github.com/BristolMyersSquibb/blockr.ui/issues/182)):
+
+1. A vendor file only re-exports, and alone decides what goes into its bundle.
+   So a build does not read the `dependencies` of `package.json` to decide what to bundle, and `vendorBundle()` does not check what a vendor file imports.
+2. Each vendor file makes one minified bundle, named by esbuild's hash of its content, as `dagre-FDYXKK2T.js`, so that no browser runs an old copy from its cache.
+   The metafile of the bundle's build names the bundle as esbuild wrote it, so `staticImports()` and `bundledPackages()` read the bundle without a step that renames it.
+   A static import of the vendor file loads the bundle with the module that imports it, and `import()` loads the bundle on demand.
+   A package keeps one vendor file for the libraries that it loads up front, and one more for each part that it loads on demand, as [State in JS](Rewrite-1#conventions) asks.
+3. Each import of a vendor file becomes an import of its bundle, free of side effects.
+   So esbuild drops the import from a module that does not use any of the bundle's names, and the page does not load the bundle for that module.
+   The build also drops an import of a vendor file for its side effects alone, such as `import "./vendor.ts"`, without a warning.
+   Such an import does nothing, since a vendor file only re-exports.
+4. A package writes `preload.json` and `LICENSES` from the metafiles of all its builds, the bundles among them.
+   The function `vendorBundle()` takes the start of the bundle's name, as `dagre`, and gives the bundle's full name and the metafile of its build.
+   So R names in the page's head the bundles that a module imports up front, and `LICENSES` holds the licenses of the libraries in the bundles.
+
+The function `vendorBundle()` bundles a vendor script with the preset that the package's modules take.
+So the bundle leaves the imports that the modules leave, such as React Flow's imports of React, and holds the icons that the script re-exports from `@blockr/ui/icons`.
+
 ### Prefixes
 
 Tailwind writes CSS only for the classes that it finds in the files it scans.
@@ -148,14 +176,14 @@ So the colours of a block's statuses are the jobs that core maps them onto, and 
 
 The build of blockr.ui bundles its code and the libraries that it ships into these files in its `inst/js`:
 
-1. React's file, `react-<hash>.js`, with React and ReactDOM, minified.
+1. React's file, `react-<hash>.js`, with React and ReactDOM, minified and named by esbuild's hash, like the bundle of a vendor file ([Vendor files](#vendor-files)).
    Beside it, an ES module for each of React's entry points, such as `react.js`, reads React from that file.
 2. The file of blockr.ui's components, `blockr-ui.js`, with blockr.ui's own code, unminified, which imports React through React's entry points ([State in JS](Rewrite-1#conventions)).
 3. React Aria's files, minified, with the whole of React Aria's three packages.
    The build bundles each package as an entry of its own, and esbuild splits the code that the three share into files of their own.
    The file of the components imports `react-aria-components`, as does any module that draws with React Aria's components.
-4. The vendor file of blockr.ui, `vendor-<hash>.js`, minified, with what its components draw with beside React and React Aria: functions of `@internationalized/date` and the icons of Lucide that they draw.
-   The file of the components imports it by its name, so that it holds blockr.ui's own code alone, as the vendor check asks of every package ([blockr.ui#125](https://github.com/BristolMyersSquibb/blockr.ui/pull/125)).
+4. The bundle of blockr.ui's vendor file, `vendor-<hash>.js`, minified, with what blockr.ui's components draw with beside React and React Aria: functions of `@internationalized/date` and the icons of Lucide that they draw.
+   The file of the components imports the bundle by its name, through `vendorImports()`, so that the file holds blockr.ui's own code alone, as the vendor check asks of every package ([blockr.ui#125](https://github.com/BristolMyersSquibb/blockr.ui/pull/125)).
 
 The page's import map names React's entry points, `@blockr/ui` and React Aria's three packages.
 It names no entry for `@blockr/ui/icons`, whose icons each package bundles ([The build preset](#the-build-preset)).
@@ -248,7 +276,7 @@ None.
     The theme moves to blockr.ui's stylesheet, and the attribute becomes `data-bk-mode`.
 - On `js-state` at `ec30f737`, the 140 parts of React Aria that `srcts/aria/index.ts` names take 263 KB gzipped, and all of `react-aria-components` 1.22.1 takes 279 KB.
   The 16 KB between them would cost a page about 4 ms, at the rate that [blockr.core#791](https://github.com/BristolMyersSquibb/blockr.core/pull/791) measured.
-  There, the 69 KB of the dates and the colours added 18 ms to loading core's vendor file in headless Chromium, 176 ms against 158 ms, the median of 9 cold loads.
+  There, the 69 KB of the dates and the colours added 18 ms to loading core's `vendor-<hash>.js` in headless Chromium, 176 ms against 158 ms, the median of 9 cold loads.
   Each figure bundles `export { … } from "react-aria-components"` with esbuild, minified, with `process.env.NODE_ENV` set to `"production"` and React external, and gzips it at level 9.
   A package that bundled React Aria itself would hold 11 KB gzipped of it for a text field alone, and 72 KB for the parts of the select.
 - On 2026-11-24, `react-aria-components` 1.22.1 resolved `react-aria` 3.53.1 and `react-stately` 3.51.0, as core's `package-lock.json` on `js-state` does.
@@ -262,7 +290,7 @@ None.
   The six groups that core's UIs draw with as the page opens took 216.7 KB, and the dates and times and the colours added 68.6 KB.
   The code that one group alone needs takes 44.6 KB for the dates and times, 43.7 KB for the collections, 24.1 KB for the colours, 19.4 KB for the picks, 13.0 KB for the overlays, 9.6 KB for the fields, 6.0 KB for the layout and 1.7 KB for the buttons and files.
   Where each entry imported its parts from `react-aria-components` itself, every group loaded some 268 KB, so a split has to go through the entry point for each component.
-- The build of blockr.ui bundles React and React Aria without the plugin of the React half, as core's build writes its vendor file without the preset's plugins on `js-state`.
+- The build of blockr.ui bundles React and React Aria without the plugin of the React half, as core's build writes its `vendor-<hash>.js` without the preset's plugins on `js-state`.
 - Tailwind 4.3.3, as of 2026-11-23, writes these from the mappings of the Tailwind half:
   - Under `prefix(bk)`, `@theme inline { --color-popover: var(--bk-color-popover) }` writes `--bk-color-popover: var(--bk-color-popover)` into the theme layer, a variable that refers to itself, while `@theme inline reference` writes no variable.
   - With `@theme static { --shadow-md: … }` under `prefix(bk)`, `bk:shadow-md` writes the shadow's literal offsets and colours.
